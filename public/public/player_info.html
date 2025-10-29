@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="santahawks_fc.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html{
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: #490d0d;
+      overflow-x: hidden;
+    }
+    .content {
+      flex:1;
+      margin-top: 60px; /* Adjust this value based on the height of your header */
+    }
+    body h1{
+      color: white;
+      text-align: center;
+    }
+    .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            position: relative;
+        }
+
+        .image {
+            float: left;
+            margin-right: 20px;
+            margin-left: 20px;
+        }
+
+        .image img {
+          border-radius: 20px;
+          width: 100px;
+          height: 100px;
+          top: 0;
+          object-fit: cover;
+          right: 10px;
+          padding-left: auto;
+          position: absolute;
+        }
+
+        .info {
+            background-color: #ece2e2;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 80vw;
+            position: relative;
+        }
+
+        .info h3 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .info p {
+            clear: both;
+            font-size: 16px;
+            color: #555;
+            width: 65vw;
+            margin-block-start: 2em;
+        }
+        #instagram {
+            position: absolute; /* Position the Instagram link absolutely within the .info box */
+            right: 10px; /* Adjust the distance from the right edge */
+            bottom: 10px; /* Adjust the distance from the bottom edge */
+        }
+
+        #instagram img {
+            border-radius: 50%; /* Optional, to make the logo round */
+        }
+        #name {
+          font-size: 32px;
+          font-weight: bold;
+          color: #e9d4d4;
+          margin-bottom: 20px; /* Space between the name and the content */
+          position: relative; /* Makes sure it stays at the top of the container */
+          z-index: 2; /* Ensures it stays on top of other elements */
+        }
+        .slide-container {
+            width: 200vw; /* Set width to twice the viewport width to accommodate both slides */
+            height: 100vh;
+            display: flex;
+            flex-direction: row;
+            transition: transform 0.5s ease;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .arrow-btn1 {
+            position: absolute;
+            right: 20px;
+            background: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            opacity: 0.5;
+            z-index: 3;
+        }
+        .arrow-btn2 {
+            position: absolute;
+            /* top: 20px; */
+            left: 20px;
+            background: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            opacity: 0.5;
+            z-index: 3;
+        }
+
+        .arrow-btn1:focus {
+            outline: none;
+        }
+
+        .arrow-btn1 span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: #333;
+            position: relative;
+        }
+
+        .arrow-btn1 span::before,
+        .arrow-btn1 span::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: #333;
+        }
+
+        .arrow-btn1 span::before {
+            transform: rotate(90deg);
+            top: -8px;
+        }
+
+        .arrow-btn1 span::after {
+            transform: rotate(90deg);
+            top: 8px;
+        }
+
+        .arrow-btn2:focus {
+            outline: none;
+        }
+
+        .arrow-btn2 span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: #333;
+            position: relative;
+        }
+
+        .arrow-btn2 span::before,
+        .arrow-btn2 span::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: #333;
+        }
+
+        .arrow-btn2 span::before {
+            transform: rotate(90deg);
+            top: -8px;
+        }
+
+        .arrow-btn2 span::after {
+            transform: rotate(90deg);
+            top: 8px;
+        }
+
+        .cardimg {
+            max-width: fit-content;
+            max-height: fit-content;
+            width: 80vw;
+            height: 80vh;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+    </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="slide">
+      <button class="arrow-btn1" id="to-slide-2">
+      </button>
+      <div class="container">
+        <h1 class="name" id="name"></h1>
+        <div class="info">
+            <div class="image">
+              <img src="" alt="Profile Picture" id="image">
+            </div>
+            <h3>Περιγραφή</h3>
+            <p id="short-info"></p>
+
+            <h3 id="role">Θέση</h3>
+            <p id="Position"></p>
+
+            <h3>Ημερομηνία Γέννησης</h3>
+            <p id="birthday"></p>
+
+            <h3>Εθνικότητα</h3>
+            <p id="Ethnicity"></p>
+            
+            <a href="" id="instagram" target="_blank">
+              <image src="instagram.png" alt="Instagram Logo" width="50px" height="50px" right="0" style="background-color: #801e1e; border-radius: 20px;"></image>
+            </a>
+        </div>
+      </div>
+    </div>
+    <div class="slide">
+      <button class="arrow-btn2" id="to-slide-1">
+      </button>
+      <image id="cardimg" class="cardimg" src="" alt="Card Image">
+    </div>
+  </div>
+  <script>
+    const toSlide2Btn = document.getElementById('to-slide-2');
+    const toSlide1Btn = document.getElementById('to-slide-1');
+    const slideContainer = document.querySelector('.slide-container');
+
+    let currentSlide = 0; // Keeps track of the current slide (0 for slide 1, 1 for slide 2)
+
+    window.addEventListener("message", (event) => {
+      const player = event.data.player
+
+      if(!player){
+        return;
+      }
+      if(player[1].role){
+        slideContainer.style.transform = 'translateX(0)';
+        currentSlide = 0;
+        document.body.style.overflow = "";
+        const img = document.getElementById("image"); 
+        const name = player[0];
+        const Stats = player[1];
+        const imageUrl = Stats.ImageUrl || "default.png";
+        const shortInfo = Stats.Description || "Νέα προσθήκη στο ρόστερ της ομάδας μας!";
+        const tempbirthday = Stats.Birthday || "N/A";
+        const InstagramUrl = Stats.Instagram || "https://www.instagram.com/santahawks_fc/";
+        const CardUrl = Stats.CardUrl || "santahawks_fc.png";
+        let birthday = "N/A"; 
+        if(tempbirthday != "N/A"){
+          var splitted = tempbirthday.split("-");
+          const MonthMap = {
+            '01': 'Ιανουαρίου',
+            '02': 'Φεβρουαρίου',
+            '03': 'Μαρτίου',
+            '04': 'Απριλίου',
+            '05': 'Μαΐου',
+            '06': 'Ιουνίου',
+            '07': 'Ιουλίου',
+            '08': 'Αυγούστου',
+            '09': 'Σεπτεμβρίου',
+            '10': 'Οκτωβρίου',
+            '11': 'Νοεμβρίου',
+            '12': 'Δεκεμβρίου'
+
+          }
+          birthday = parseInt(splitted[2]) +  " " + MonthMap[splitted[1]] +", " + splitted[0];
+        }
+        const Ethnicity = Stats.Ethnicity || "N/A";
+        const Role = Stats.role || "N/A";
+
+        img.src = imageUrl;
+        document.getElementById("name").innerHTML = name;
+        document.getElementById("short-info").innerHTML = shortInfo;
+        document.getElementById("birthday").innerHTML = birthday;
+        document.getElementById("Ethnicity").innerHTML = Ethnicity;
+        document.getElementById("instagram").href = InstagramUrl;
+        document.getElementById("role").innerHTML = "Ιδιότητα";
+        document.getElementById("Position").innerHTML = Role;
+        document.getElementById("cardimg").src = CardUrl;
+        return;
+      }
+      slideContainer.style.transform = 'translateX(0)';
+      currentSlide = 0;
+      document.body.style.overflow = "";
+      const img = document.getElementById("image"); 
+      const name = player[0];
+      const Stats = player[1].info;
+      const imageUrl = Stats.ImageUrl || "default.png";
+      const shortInfo = Stats.Description || "Νέα προσθήκη στο ρόστερ της ομάδας μας!";
+      const tempbirthday = Stats.Birthday || "N/A";
+      const InstagramUrl = Stats.Instagram || "https://www.instagram.com/santahawks_fc/";
+      const CardUrl = Stats.CardUrl || "santahawks_fc.png";
+      let birthday = "N/A"; 
+      if(tempbirthday != "N/A"){
+        var splitted = tempbirthday.split("-");
+        const MonthMap = {
+          '01': 'Ιανουαρίου',
+          '02': 'Φεβρουαρίου',
+          '03': 'Μαρτίου',
+          '04': 'Απριλίου',
+          '05': 'Μαΐου',
+          '06': 'Ιουνίου',
+          '07': 'Ιουλίου',
+          '08': 'Αυγούστου',
+          '09': 'Σεπτεμβρίου',
+          '10': 'Οκτωβρίου',
+          '11': 'Νοεμβρίου',
+          '12': 'Δεκεμβρίου'
+
+        }
+        birthday = parseInt(splitted[2]) +  " " + MonthMap[splitted[1]] +", " + splitted[0];
+      }
+      const Ethnicity = Stats.Ethnicity || "N/A";
+      const Position = Stats.Position || "N/A";
+      const PositionMap = {
+        'Goalkeeper': 'Τερματοφύλακας',
+        'Defender': 'Αμυντικός',
+        'Midfielder': 'Μέσος',
+        'Attacker': 'Επιθετικός'
+      }
+
+      img.src = imageUrl;
+      document.getElementById("name").innerHTML = name;
+      document.getElementById("short-info").innerHTML = shortInfo;
+      document.getElementById("birthday").innerHTML = birthday;
+      document.getElementById("Ethnicity").innerHTML = Ethnicity;
+      document.getElementById("instagram").href = InstagramUrl;
+      document.getElementById("role").innerHTML = "Θέση";
+      document.getElementById("Position").innerHTML = PositionMap[Position];
+      document.getElementById("cardimg").src = CardUrl;
+
+      
+    });
+
+    // Go to the second slide
+    toSlide2Btn.addEventListener('click', () => {
+        slideContainer.style.transform = 'translateX(-100vw)';
+        currentSlide = 1;
+        document.body.style.overflow = "hidden";
+        window.scrollTo(0, 0);
+    });
+
+    // Go back to the first slide
+    toSlide1Btn.addEventListener('click', () => {
+        slideContainer.style.transform = 'translateX(0)';
+        currentSlide = 0;
+        document.body.style.overflow = "";
+    });
+
+    // Swipe functionality
+    let touchStartX = 0;
+    let isSwiping = false;
+
+    slideContainer.addEventListener('touchstart', (event) => {
+        touchStartX = event.touches[0].clientX;
+        isSwiping = true;  // Start the swipe
+    });
+
+    slideContainer.addEventListener('touchmove', (event) => {
+        if (!isSwiping) return;
+
+        let touchMoveX = event.touches[0].clientX;
+        let diff = touchStartX - touchMoveX;
+
+        if (currentSlide === 0 && diff > 50) { // Swipe left
+            slideContainer.style.transform = `translateX(-${diff}px)`;
+        } else if (currentSlide === 1 && diff < -50) { // Swipe right
+            slideContainer.style.transform = `translateX(${Math.abs(diff)}px)`;
+        }
+    });
+
+    slideContainer.addEventListener('touchend', (event) => {
+        if (!isSwiping) return;
+
+        let touchEndX = event.changedTouches[0].clientX;
+        let diff = touchStartX - touchEndX;
+
+        // If swiped enough distance, move to the next/previous slide
+        if (Math.abs(diff) > 50) {
+            if (currentSlide === 0 && diff > 50) {
+                slideContainer.style.transform = 'translateX(-100vw)';
+                currentSlide = 1;
+                document.body.style.overflow = "hidden";
+                window.scrollTo(0, 0);
+            } else if (currentSlide === 1 && diff < -50) {
+                slideContainer.style.transform = 'translateX(0)';
+                currentSlide = 0;
+                document.body.style.overflow = "";
+            }
+        } else {
+            // If not swiped far enough, reset the position
+            if (currentSlide === 0) {
+                slideContainer.style.transform = 'translateX(0)';
+            } else {
+                slideContainer.style.transform = 'translateX(-100vw)';
+            }
+        }
+
+        isSwiping = false;  // End the swipe
+    });
+  </script>
+  
+</body>
+</html>

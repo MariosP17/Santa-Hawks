@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="santahawks_fc.png">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+  <script src="menu.js" defer></script>
+  <script type="module">
+    import { displayRoster,getXIImage,getPropathlimaLink } from './index.js';
+    window.onload = async function() {
+      const loader = document.getElementById('loader');
+      loader.style.display = 'flex';
+      const link = await getPropathlimaLink();
+      if (link) {
+        document.getElementById("show-link").href = link;
+      }
+      await displayRoster();
+      const XI = await getXIImage();
+      if (XI) {
+        const XIContainer = document.getElementById('XI');
+        const XIImage = document.createElement('img');
+        XIImage.src = XI;
+        XIContainer.appendChild(XIImage);
+      }
+      else{
+        const XIContainer = document.getElementById('XI');
+        XIContainer.style.display = 'none';
+      }
+      loader.style.display = 'none';
+      const overlay = document.getElementById('overlay');
+      const header = document.querySelector('.header');
+      overlay.addEventListener('click', () => {
+        const iframeContainer = document.getElementById('iframe-container');
+        iframeContainer.classList.remove('show');
+        overlay.classList.remove('show');
+        if (history.state && history.state.popupOpen) {
+            history.back();
+          }
+      });
+
+      header.addEventListener('click', () => {
+          const iframeContainer = document.getElementById('iframe-container');
+          iframeContainer.classList.remove('show');
+          overlay.classList.remove('show');
+          if (history.state && history.state.popupOpen) {
+            history.back();
+          }
+        });
+    }
+    window.addEventListener("popstate", function (event) {
+    if (event.state && event.state.popupOpen) {
+      const iframeContainer = document.getElementById('iframe-container');
+      iframeContainer.classList.remove('show');
+      overlay.classList.remove('show');
+      history.back();
+    }
+});
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ρόστερ - Santa Hawks</title>
+  <style>
+    html{
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background-color: #3d0b0b;
+      color: rgb(26, 4, 4);
+      padding: 10px 0;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .header .logo-container {
+      display: flex;
+      align-items: center;
+    }
+    .header .logo{
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    header .youtube-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .propatlima_logo {
+      position: absolute;
+      right: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .header .instagram-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .logo:hover, .header .instagram-logo:hover, .header .propatlima_logo:hover, .header .youtube-logo:hover {
+      background: linear-gradient(to bottom, #3d0b0b, #801e1e);
+    }
+    .header .logo img, .header .instagram-logo img {
+      width: 50px;
+      height: auto;
+    }
+    .toolbar {
+      background-color: rgba(88, 26, 26, 0.9);
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 200px;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .toolbar.show {
+      transform: translateX(0);
+    }
+    .box{
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .box:hover {
+      background-color: #b64242;
+    }
+    .toolbar a {
+      display: block;
+      color: white;
+      text-align: center;
+      padding: 10px 12px;
+      text-decoration: none;
+      width: 100%;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .toolbar a:hover {
+      background-color: #801e1e;
+      font-weight: bold;
+      color: rgb(43, 10, 10);
+    }
+    .menu-icon {
+      display: block;
+      padding: 14px 16px;
+      cursor: pointer;
+      z-index: 1001;
+      transition: transform 0.3s ease;
+      position: absolute;
+      left: 20px;
+    }
+    .menu-icon.rotate {
+      transform: rotate(90deg);
+    }
+    .menu-icon div {
+      width: 25px;
+      height: 3px;
+      background-color: #6b1e1e;
+      margin: 5px 0;
+    }
+    .content {
+      flex: 1;
+      margin-top: 60px; /* Adjust this value based on the height of your header */
+    }
+
+    .footer {    
+    padding-left: 10px; /* Correct padding syntax */
+    background-color: #5e5a5a;
+    color: rgb(192, 192, 192);
+    text-align: left;
+    bottom: 0;
+    height: 50px;
+  }
+  .players-container{
+    border-radius: 10px;
+    background-color: #c7696941;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 20px;
+  }
+  
+  .staff-container{
+    border-radius: 10px;
+    background-color: #413a3a28;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 20px;
+  }
+  .XI-container{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 20px;
+  }
+  .XI-container img{
+    max-width: 95%;
+    max-height: 78vh;
+    object-fit: contain;
+  }
+  .players-box{
+    text-align: center;
+    width: 300px;
+    height: 350px;
+    margin: 10px;
+    padding: 10px;
+    background-color: #64080880;
+    border: solid 2px #3d0b0b;
+    color: rgb(44, 6, 6);
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    font-family: "Roboto";
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .players-box img{
+    border-radius: 5%;
+    width: 280px;
+    height: 280px;
+    object-fit: cover;
+  }
+  .container-title{
+    text-decoration: underline;
+    margin: 10px 0;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+  .ΧΙ-container-title{
+    margin: 10px 0;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+  .players-box:hover{
+    background-color: #2b0303;
+    color: #d48585;
+  }
+  .staff-box{
+    text-align: center;
+    width: 300px;
+    height: 350px;
+    margin: 10px;
+    padding: 10px;
+    background-color: #ffffff80;
+    border: solid 2px #000000;
+    color: rgb(0, 0, 0);
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    font-family: "Roboto";
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .staff-box img{
+    border-radius: 5%;
+    width: 280px;
+    height: 280px;
+    object-fit: cover;
+  }
+  .staff-box:hover{
+    background-color: #130101;
+    color: #ffffff;
+  }
+  #iframe-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      width: 80%;
+      height: 80%;
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s 0.5s;
+    }
+    #iframe-container.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    #overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0s 0.5s;
+    }
+    #overlay.show {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.5s ease;
+    }
+    .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none; /* Hidden by default */
+        }
+
+    /* Spinning loader */
+    .loader {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #680a0a; /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+
+    <div class="sidebar">
+        <i class="bx bx-x icon-x" onclick="toggleMenu()"></i>
+
+      <div class="sidebar-content">
+        <ul class="lists">
+          <li class="list">
+            <a href="/" class="nav-link">
+              <i class="bx bx-home-alt icon"></i>
+              <span class="link">Αρχική</span>
+            </a>
+          </li>
+          <li class="list">
+            <a id="show-link" href="https://propathlima.gr/" class="nav-link" target="_blank">
+              <i class='bx bxs-bar-chart-alt-2 icon'></i>
+              <span class="link">Βαθμολογία</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/fixtures" class="nav-link">
+              <i class='bx bxs-calendar-event icon'></i>
+              <span class="link">Αγώνες</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/gallery" class="nav-link">
+              <i class='bx bxs-camera icon'></i>
+              <span class="link">Φωτογραφίες και Βίντεο</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/statistics" class="nav-link">
+              <i class='bx bxs-pie-chart-alt-2 icon'></i>
+              <span class="link">Στατιστικά</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/roster" class="nav-link">
+              <i class='bx bxs-group icon'></i>
+              <span class="link">Ρόστερ</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/livematch" class="nav-link">
+              <i class='bx bx-rss icon'></i>
+              <span class="link">Ζωντανή Μετάδοση</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/articles" class="nav-link">
+              <i class='bx bxs-megaphone icon'></i>
+              <span class="link">Ανακοινώσεις και Νέα</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="header" id="header">
+    <div class="menu-icon" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="logo-container">
+      <div class="logo">
+        <a href="/">
+          <img src="santahawks_fc.png" alt="Santa Hawks Logo">
+        </a>
+      </div>
+      <div class="instagram-logo">
+        <a href="https://www.instagram.com/santahawks_fc/" target="_blank">
+          <img src="instagram.png" alt="Instagram Logo">
+        </a>
+      </div>
+      <div class="youtube-logo">
+        <a href="https://www.youtube.com/@santahawksfc" target="_blank">
+          <img src="youtube.png" width="50px" alt="YouTube Logo">
+        </a>
+      </div>
+    </div>
+    <div class="propatlima_logo">
+      <a href="https://propathlima.gr" target="_blank">
+        <img src="propathlima.png" width="50" height="50" alt="Propatlima Logo">
+      </a>
+    </div>
+  </div>
+  <br>
+  <div class="content" id="home">
+    <div class="loader-wrapper" id="loader">
+      <div class="loader"></div>
+    </div>
+    <div id="overlay"></div>
+    <div id="iframe-container">
+      <iframe src="player_info.html" id="iframe"></iframe>
+    </div>
+    <h1 style="text-align: center; font-size: 45px;">Ρόστερ</h1>
+    <div class="staff-container" id="Staff">
+      <div class="container-title">Staff Ομάδας</div>
+    </div>
+    <div class="players-container" id="Goalkeepers">
+      <div class="container-title">Τερματοφύλακες</div>
+    </div>
+    <div class="players-container" id="Defenders">
+      <div class="container-title">Αμυντικοί</div>
+    </div>
+    <div class="players-container" id="Midfielders">
+      <div class="container-title">Μέσοι</div>
+    </div>
+    <div class="players-container" id="Attackers">
+      <div class="container-title">Επιθετικοί</div>
+    </div>
+    <div class="XI-container" id="XI">
+      <div class="ΧΙ-container-title">Αποστολή ομάδας (πιο πρόσφατη αγωνιστική)</div>
+    </div>
+  </div>
+  <footer class="footer">
+    <div style="padding-left: 10px; padding-top: 15px;">&copy; <em>Developed by <a href="https://github.com/OrestisPt" target="_blank">Orestis Peto</a> and <a href="https://github.com/MariosP17" target="_blank">Marios Peto</a></em></div>
+  </footer> 
+</body>
+</html>

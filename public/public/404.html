@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="santahawks_fc.png">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+  <script src="menu.js" defer></script>
+  <script type="module">
+    import { getPropathlimaLink } from './index.js';
+    window.onload = async () => {
+      const link = await getPropathlimaLink();
+      if (link) {
+        document.getElementById("show-link").href = link;
+      }
+    };
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Πρόβλημα</title>
+  <style>
+    html{
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background-color: #3d0b0b;
+      color: rgb(26, 4, 4);
+      padding: 10px 0;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .header .logo-container {
+      display: flex;
+      align-items: center;
+    }
+    .header .logo{
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    header .youtube-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .propatlima_logo {
+      position: absolute;
+      right: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .header .instagram-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .logo:hover, .header .instagram-logo:hover, .header .propatlima_logo:hover, .header .youtube-logo:hover {
+      background: linear-gradient(to bottom, #3d0b0b, #801e1e);
+    }
+    .header .logo img, .header .instagram-logo img {
+      width: 50px;
+      height: auto;
+    }
+    .toolbar {
+      background-color: rgba(88, 26, 26, 0.9);
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 200px;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .toolbar.show {
+      transform: translateX(0);
+    }
+    .box{
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .box:hover {
+      background-color: #b64242;
+    }
+    .toolbar a {
+      display: block;
+      color: white;
+      text-align: center;
+      padding: 10px 12px;
+      text-decoration: none;
+      width: 100%;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .toolbar a:hover {
+      background-color: #801e1e;
+      font-weight: bold;
+      color: rgb(43, 10, 10);
+    }
+    .menu-icon {
+      display: block;
+      padding: 14px 16px;
+      cursor: pointer;
+      z-index: 1001;
+      transition: transform 0.3s ease;
+      position: absolute;
+      left: 20px;
+    }
+    .menu-icon.rotate {
+      transform: rotate(90deg);
+    }
+    .menu-icon div {
+      width: 25px;
+      height: 3px;
+      background-color: #6b1e1e;
+      margin: 5px 0;
+    }
+    .content {
+      flex:1;
+      margin-top: 60px; /* Adjust this value based on the height of your header */
+    }
+    .content-404 {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      color:#971212;
+      z-index: 1000;
+    }
+    .footer {    
+    padding-left: 10px; /* Correct padding syntax */
+    background-color: #5e5a5a;
+    color: rgb(192, 192, 192);
+    text-align: left;
+    bottom: 0;
+    height: 50px;
+    z-index: 1000;
+}
+    </style>
+</head>
+<body>
+  <nav>
+
+    <div class="sidebar">
+        <i class="bx bx-x icon-x" onclick="toggleMenu()"></i>
+
+      <div class="sidebar-content">
+        <ul class="lists">
+          <li class="list">
+            <a href="/" class="nav-link">
+              <i class="bx bx-home-alt icon"></i>
+              <span class="link">Αρχική</span>
+            </a>
+          </li>
+          <li class="list">
+            <a id="show-link" href="https://propathlima.gr/" class="nav-link" target="_blank">
+              <i class='bx bxs-bar-chart-alt-2 icon'></i>
+              <span class="link">Βαθμολογία</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/fixtures" class="nav-link">
+              <i class='bx bxs-calendar-event icon'></i>
+              <span class="link">Αγώνες</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/gallery" class="nav-link">
+              <i class='bx bxs-camera icon'></i>
+              <span class="link">Φωτογραφίες και Βίντεο</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/statistics" class="nav-link">
+              <i class='bx bxs-pie-chart-alt-2 icon'></i>
+              <span class="link">Στατιστικά</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/roster" class="nav-link">
+              <i class='bx bxs-group icon'></i>
+              <span class="link">Ρόστερ</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/livematch" class="nav-link">
+              <i class='bx bx-rss icon'></i>
+              <span class="link">Ζωντανή Μετάδοση</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/articles" class="nav-link">
+              <i class='bx bxs-megaphone icon'></i>
+              <span class="link">Ανακοινώσεις και Νέα</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="header">
+    <div class="menu-icon" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="logo-container">
+      <div class="logo">
+        <a href="/">
+          <img src="santahawks_fc.png" alt="Santa Hawks Logo">
+        </a>
+      </div>
+      <div class="instagram-logo">
+        <a href="https://www.instagram.com/santahawks_fc/" target="_blank">
+          <img src="instagram.png" alt="Instagram Logo">
+        </a>
+      </div>
+      <div class="youtube-logo">
+        <a href="https://www.youtube.com/@santahawksfc" target="_blank">
+          <img src="youtube.png" width="50px" alt="YouTube Logo">
+        </a>
+      </div>
+    </div>
+    <div class="propatlima_logo">
+      <a href="https://propathlima.gr" target="_blank">
+        <img src="propathlima.png" width="50" height="50" alt="Propatlima Logo">
+      </a>
+    </div>
+  </div>
+  <div class="content" id="home">
+    <div class="content-404">
+      <h1>Η σελίδα που έψαξες δεν υπάρχει παρακαλόυμε πήγαινε πίσω στο <a href="/">κεντρικό μενού</a></h1>
+    </div>  
+  </div>
+  <footer class="footer">
+    <div style="padding-left: 10px; padding-top: 15px;">&copy; <em>Developed by <a href="https://github.com/OrestisPt" target="_blank">Orestis Peto</a> and <a href="https://github.com/MariosP17" target="_blank">Marios Peto</a></em></div>
+  </footer> 
+</body>
+</html>

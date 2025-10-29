@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        font-family: Arial, sans-serif;
+        background-color: #f9f9f9;
+        box-sizing: border-box;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+        max-height: 100vh;
+        object-fit: contain;
+    }
+
+    #content {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 10px;
+    }
+
+    .article-title {
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .meta-info {
+        text-align: left;
+    }
+
+    .article-author,
+    .article-date {
+        margin: 0;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .body {
+        flex: 1;
+        overflow-y: auto; /* Ensures scrolling if the content exceeds the height */
+    }
+
+    .article-text {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+    <div id="content">
+        <div class="header">
+          <h1 class="article-title" id="article-title">Title of the Article</h1>
+        </div>
+        <div id="scrollable" class="body">
+            <div class="meta-info">
+            <p class="article-author" id="article-author">John Doe</p>
+            <p class="article-date" id="article-date">2025-02-14</p>
+        </div>
+          <p class="article-text" id="article-text">
+            This is the main text of the article. It provides detailed information about the topic. You can add multiple paragraphs here to expand the content.
+          </p>
+        </div>
+      </div>
+    </div>
+  <script>
+    window.addEventListener("message", (event) => {
+      const div = document.getElementById("scrollable");
+      if (div) {
+          div.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      const received = event.data.messageToSend;
+      if(!received) return;
+
+      const date = received[0];
+      const info = received[1];
+      const splitted = date.split("T")[0].split("-");
+      const year = splitted[0];
+      const month = splitted[1];
+      const day = splitted[2];
+
+      const MonthHash = {
+          "01": "Ιανουαρίου",
+          "02": "Φεβρουαρίου",
+          "03": "Μαρτίου",
+          "04": "Απριλίου",
+          "05": "Μαΐου",
+          "06": "Ιουνίου",
+          "07": "Ιουλίου",
+          "08": "Αυγούστου",
+          "09": "Σεπτεμβρίου",
+          "10": "Οκτωβρίου",
+          "11": "Νοεμβρίου",
+          "12": "Δεκεμβρίου"
+      }
+      const datestring = ` ${day} ${MonthHash[month]}, ${year}`;
+
+
+
+      const title = info.title;
+      const text = info.content;
+      const author = info.author;
+
+      const content = document.getElementById("article-text");
+      const titleElement = document.getElementById("article-title");
+      const authorElement = document.getElementById("article-author");
+      const dateElement = document.getElementById("article-date");
+
+      titleElement.textContent = title;
+      authorElement.textContent = author;
+      dateElement.textContent = datestring;
+      content.innerHTML = text;
+
+
+    });
+  </script>
+</body>
+</html>

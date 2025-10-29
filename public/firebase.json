@@ -1,0 +1,59 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/admin.html",
+        "type": 301
+      },
+      {
+        "source": "/",
+        "destination": "/index.html",
+        "type": 301
+      },
+      {
+        "source": "/gallery",
+        "destination": "/gallery.html",
+        "type": 301
+      },
+      {
+        "source": "/statistics",
+        "destination": "/statistics.html",
+        "type": 301
+      },
+      {
+        "source": "/roster",
+        "destination": "/roster.html",
+        "type": 301
+      },
+      {
+        "source": "/fixtures",
+        "destination": "/fixtures.html",
+        "type": 301
+        
+      },
+      {
+        "source": "/404",
+        "destination": "/404.html",
+        "type": 301
+        
+      },
+      {
+        "source": "/articles",
+        "destination": "/articles.html",
+        "type": 301
+      },
+      {
+        "source": "/livematch",
+        "destination": "/livematch.html",
+        "type": 301
+      }
+    ]
+  }
+}

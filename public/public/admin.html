@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="santahawks_fc.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    <!-- <script src="https://cdn.ckeditor.com/ckeditor5/44.2.1/ckeditor5.umd.js"></script> -->
+    <title>Admin Page</title>
+    <style>
+    #rosterData{
+        display: none;
+    }
+    #stadiumData{
+        display: none;
+    }
+    #createStadiumData{
+        display: none;
+    }
+    .header {
+    background-color: #3d0b0b;
+    color: white;
+    padding: 10px 20px;
+    position: fixed; /* Sticks to the top */
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    justify-content: space-between; /* Aligns items to left and right */
+    align-items: center; /* Centers items vertically */
+    }
+    .header .logo-container {
+        display: flex;
+      align-items: center;
+    }
+    .header .logo{
+      transition: background-color 0.3s ease;
+    }
+    .header .logo:hover {
+      background: linear-gradient(to bottom, #3d0b0b, #801e1e);
+    }
+    .header .logo img {
+        width: 50px;
+        height: 50px;
+        height: auto;
+    }
+    /* Style the button properly */
+    #logout-button {
+        display: none;
+        justify-content: end;
+        width: auto;
+        height: auto;
+        position: relative;
+        right: 20px;
+        align-items: center;
+        padding: 8px 12px;
+        background-color: #ff4d4d;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        border-radius: 5px;
+        transition: background-color 0.3s ease;
+    }
+    #header{
+        visibility: visible;
+        display: flex;
+    }
+    #logout-button:hover {
+        background-color: #cc0000;
+    }
+
+    .container {
+        visibility: hidden;
+        display: none;
+        width: 500px;
+        background: white;
+        padding: 20px;
+        margin-top: 85px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h1, h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    .hidden {
+      opacity: 0;
+      max-height: 0px;
+      transition: max-height 0.6s ease,opacity 0.5s ease-out;
+    }
+    .visible {
+      opacity: 1;
+      transition: max-height 0.6s ease,opacity 0.5s ease-out;
+    }
+    form {
+        margin-bottom: 20px;
+        padding: 10px 0;
+    }
+
+    label {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 5px;
+        color: #555;
+    }
+    
+    [type="file"]{
+        margin-bottom: 15px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        background-color: #680a0a;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .small-button {
+    all: unset; /* Reset inherited styles */
+    display: block;
+    padding: 5px 10px;
+    background-color: #680a0a;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    }
+
+    button:hover {
+        background-color: #e99595;
+    }
+
+    .small-button:hover {
+    background-color: #af4242;
+    }
+
+    .small-button:disabled{
+        all: unset; /* Reset inherited styles */
+        display: block;
+        padding: 5px 10px;
+        background-color: #d1d1d1;
+        color: white;
+        font-size: 13px;
+        cursor: pointer;
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    .section {
+        margin-bottom: 30px;
+    }
+
+    hr {
+        margin: 20px 0;
+        border: none;
+        height: 1px;
+        background-color: #ddd;
+    }
+    * {
+        
+        box-sizing: border-box;
+    }
+    
+    body {
+        margin: 0;
+        overflow: auto !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f9;
+    }
+
+    .login-box {
+        background-color: white;
+        width: 300px;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%); /* Perfect centering */
+    }
+
+    .login-box h2 {
+        margin-bottom: 20px;
+        font-size: 24px;
+        color: #333;
+    }
+    
+    .login-box input[type="text"],
+    .login-box input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    .login-box button {
+        width: 100%;
+        padding: 10px;
+        background-color: #680a0a;
+        border: none;
+        color: white;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .login-box button:hover {
+        background-color: #991616;
+    }
+
+    .login-box a {
+        display: block;
+        margin-top: 15px;
+        font-size: 14px;
+        color: #991616;
+        text-decoration: none;
+    }
+    
+    .login-box a:hover {
+        text-decoration: underline;
+    }
+    .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 25px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 25px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background-color: #4caf50;
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(25px);
+  }
+  .big-text {
+    width: 100%;
+    height: 200px;
+    font-size: 18px;
+    padding: 10px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    resize: none; /* Disables resizing */
+  }
+  #all-goals{
+    cursor: not-allowed;
+  }
+  .img-preview{
+    display: none; 
+    max-width: 100%; 
+    max-height: 100%; 
+    margin-top: 10px;
+    margin-bottom: 10px;
+    justify-self: center;
+  }
+  .img-preview-caption{
+    display: none;  
+    margin-top: 10px;
+    margin-bottom: 10px;
+    justify-self: center;
+  }
+  .vid-preview{
+    display: none; 
+    max-width: 100%; 
+    max-height: 100%; 
+    margin-top: 10px;
+    margin-bottom: 10px;
+    justify-self: center;
+  }
+  .vid-preview-caption{
+    display: none; 
+    margin-top: 10px;
+    margin-bottom: 10px;
+    justify-self: center;
+  }
+  .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none; /* Hidden by default */
+        }
+
+    /* Spinning loader */
+    .loader {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #680a0a; /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    .live-status {
+        background-color: #13bb4b;
+        color: white;
+        text-align: center;
+        padding:5px;
+    }
+    /* Spinning animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+@media(max-height: 500px) and (orientation: landscape) {
+    .login-box{
+    position: relative;
+    margin-top: 85px;     
+    transform: none;
+    top: 0;
+    left:0;
+    }
+} 
+@media (max-width: 500px) and (orientation: portrait) {
+        .container{
+            width: 95vw;
+        }
+    }
+</style>
+</head>
+<body>
+    <script type="module">
+    import {grantAcess, createPlayer, updatePlayerStats, populatePlayerSelect, deletePlayer, createMatch, populateMatchSelect, populateFolderSelect, updateMatch, deleteMatch,googleLogin,logout,getPlayerByName,updatePlayerInfo, deleteImage, deleteCardImage, addImageOrVideo, deleteImageOrVideo, deleteFolder, populateImagesSelect, populateVideosSelect, createArticle, populateArticleSelect, deleteArticle,getMatchByDate,getPlayerGoalsMinutes,displayGoals, createStaff, deleteStaff, populateStaffSelect, updateStaff, getStaffByName, deleteStaffImage ,deleteStaffCardImage,getImgurApi,uploadXIImage,deleteXIImage,isXIPresent,deleteHashes,getImageCaption,getVideoCaption,editImageOrVideoCaption,populateStadiumSelect,getStadiumByName,deleteStadium,updateStadium,createStadium,startMatch,finishMatch,matchHalf,afterMatchHalf, updateScoreMatch,showStatus,isAdmin,fetchSeasons,sortBySeason,editSeason,deleteSeason,getPropathlimaLink, editPropathlimaLink} from './index.js';
+    import {auth} from './firebase.js';
+    // const {
+	// 		ClassicEditor,
+	// 		Essentials,
+	// 		Bold,
+	// 		Italic,
+	// 		Font,
+	// 		Paragraph,
+    //         Image,
+    //         ImageInsert,
+    //         ImageCaption,
+    //         ImageResize,
+    //         ImageStyle,
+    //         ImageToolbar,
+    //         LinkImage
+	// 	} = CKEDITOR;
+    //     ClassicEditor
+	// 		.create( document.querySelector( '#article-text' ), {
+	// 			licenseKey: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjE3NzE2MzE5OTksImp0aSI6IjUyOTI1YzY1LWQ4OWQtNGY2MC05NDg1LTdlYjExYmQ1Y2ZhZCIsInVzYWdlRW5kcG9pbnQiOiJodHRwczovL3Byb3h5LWV2ZW50LmNrZWRpdG9yLmNvbSIsImRpc3RyaWJ1dGlvbkNoYW5uZWwiOlsiY2xvdWQiLCJkcnVwYWwiXSwiZmVhdHVyZXMiOlsiRFJVUCJdLCJ2YyI6ImFjODY1Yzc4In0.uYLeAtLGzhZ-wg2dLnPjYKoDNmgxYp98wfcFi3TEWUDNlov0wfK0pPAyqiUIsErUnJV0XUjKvBovQJj5G8IiDg', // Create a free account on https://portal.ckeditor.com/checkout?plan=free
+	// 			plugins: [ Essentials, Bold, Italic, Font, Paragraph,Image,ImageInsert, ImageToolbar, ImageCaption, ImageStyle, ImageResize, LinkImage ],
+	// 			toolbar: [
+	// 				'undo', 'redo', '|', 'bold', 'italic', '|',
+	// 				'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|' , 'insertImage'
+	// 			]
+	// 		} )
+	// 			.then( editor => {
+	// 				window.editor = editor;
+	// 			} )
+	// 			.catch( error => {
+	// 				console.error( error );
+	// 			} );
+    CKEDITOR.replace('article-text', {
+        entities: true,         // Enable entity conversion
+        basicEntities: true,    // Convert basic entities (<, >, &)
+        entities_greek: false,  // Disable Greek entity conversion
+        entities_latin: true,    // Enable Latin entity conversion
+        filebrowserUploadUrl: '/upload',  // We'll define '/upload' to handle the upload
+        // filebrowserUploadMethod: 'form',  // This is where CKEditor will send the upload requests
+        clipboard_handleImages: false,
+        versionCheck: false,
+    });
+    // Create a custom upload handler for images
+    async function handleImgurUpload(file, callback) {
+            // if (articletitle === ""){
+            //     alert("Please fill out the title of the article before uploading images.");
+            //     return;
+            // }
+        const formData = new FormData();
+        formData.append('image', file);
+        const clientId = await getImgurApi();  // Replace with your Imgur client ID
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://api.imgur.com/3/image', true);
+        xhr.setRequestHeader('Authorization', `Client-ID ${clientId}`);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                const response = JSON.parse(xhr.responseText);
+                const imageUrl = response.data.link;
+                const deletehash = response.data.deletehash;
+                if (response.success) {
+                    callback({
+                        uploaded: true,
+                        url: imageUrl,
+                        deleteHash: deletehash,
+                    });
+                } else {
+                    callback({
+                        uploaded: false,
+                        error: { message: 'Failed to upload image to Imgur' }
+                    });
+                }
+            } else {
+                callback({
+                    uploaded: false,
+                    error: { message: 'Error uploading image' }
+                });
+            }
+        };
+
+        xhr.send(formData);
+    }
+
+    // Define a route or upload handler that interacts with CKEditor
+    CKEDITOR.on('instanceReady', function (ev) {
+        ev.editor.on('fileUploadRequest',async function (evt) {
+            let fileLoader = evt.data.fileLoader,
+            xhr = fileLoader.xhr;
+            const file = fileLoader.file;
+            evt.cancel(); // Prevent default file upload handling
+            await handleImgurUpload(file, async function (response) {
+                if (response.uploaded) {
+                    evt.data.url = response.url;
+                    let storedHashes = JSON.parse(sessionStorage.getItem("deleteHashes")) || [];;
+                    storedHashes.push(response.deleteHash);
+                    sessionStorage.setItem("deleteHashes", JSON.stringify(storedHashes));
+                    const dialog = CKEDITOR.dialog.getCurrent();
+                    if (dialog) {
+                        dialog.setValueOf('info', 'txtUrl', response.url);
+                        dialog.setValueOf('info', 'txtAlt', "alt"); // Set alt text
+                    }
+                    else{
+                        // Now let CKEditor insert the image
+                        const imageElement = ev.editor.document.createElement('img');
+                        imageElement.setAttribute('src', response.url);
+                        // Insert the image into the editor at the current position
+                        ev.editor.insertElement(imageElement);
+                    }
+                } else {
+                    evt.data.error = response.error;
+                }
+            });
+        });
+    });
+    window.grantAcess =  grantAcess;
+    window.createPlayer = createPlayer;
+    window.updatePlayerStats = updatePlayerStats;
+    window.populatePlayerSelect = populatePlayerSelect; 
+    window.deletePlayer = deletePlayer;
+    window.createMatch = createMatch;
+    window.populateMatchSelect = populateMatchSelect;
+    window.updateMatchStats = updateMatch;
+    window.deleteMatch = deleteMatch;
+    window.googleLogin = googleLogin;
+    window.logout = logout;
+    window.getPlayerByName = getPlayerByName;
+    window.updatePlayerInfo = updatePlayerInfo;
+    window.deleteImage = deleteImage;
+    window.deleteCardImage = deleteCardImage;
+    window.addImageOrVideo = addImageOrVideo;
+    window.populateFolderSelect = populateFolderSelect;
+    window.deleteImageOrVideo = deleteImageOrVideo;
+    window.populateImagesSelect = populateImagesSelect;
+    window.populateVideosSelect = populateVideosSelect;
+    window.deleteFolder = deleteFolder;
+    window.createArticle = createArticle;
+    window.deleteArticle = deleteArticle;
+    window.populateArticleSelect = populateArticleSelect;
+    window.getMatchByDate = getMatchByDate;
+    window.getPlayerGoalsMinutes = getPlayerGoalsMinutes;
+    window.displayGoals = displayGoals;
+    window.updateScoreMatch = updateScoreMatch;
+    window.fetchSeasons = fetchSeasons;
+    window.editSeason = editSeason;
+    window.deleteSeason = deleteSeason;
+    window.getPropathlimaLink = getPropathlimaLink;
+    window.editPropathlimaLink = editPropathlimaLink;
+    window.onload = async () => {
+        await performLogout();
+        await fetchSeasons("player-update-season");
+        await fetchSeasons("season-update");
+        await fetchSeasons("season-delete");
+        await populatePlayerSelect('player-delete');
+        await populatePlayerSelect('player-update');
+        await populateMatchSelect('match-update');
+        await populateMatchSelect('match-delete');
+        await populateMatchSelect('mod-match-update');
+        await populateMatchSelect('mod-match-delete');
+        await populateMatchSelect('live-match-score');
+        await populateMatchSelect('mod-live-match-score');
+        await populatePlayerSelect('player-match-update');
+        await populatePlayerSelect('mod-player-match-update');
+        await populatePlayerSelect('player-update-info');
+        await populateFolderSelect('gallery-folder');
+        await populateFolderSelect('delete-folder');
+        await populateFolderSelect('delete-from-folder');
+        await populateFolderSelect('edit-from-folder');
+        await populateArticleSelect('article-delete');
+        await populateStaffSelect('staff-update-info');
+        await populateStaffSelect('staff-delete');
+        await populateStadiumSelect('stadium-update');
+        await populateStadiumSelect('stadium-delete');
+        await populateStadiumSelect('match-stadium');
+        await populateStadiumSelect('mod-match-stadium');
+        await populateStadiumSelect('update-match-stadium');
+        await populateStadiumSelect('mod-update-match-stadium');
+        
+    }
+    window.addEventListener("beforeunload", async function (e) {
+        delete e['returnValue'];
+        let storedHashes = sessionStorage.getItem("deleteHashes");
+        if (storedHashes) {
+            localStorage.setItem("deleteHashes", storedHashes);
+        };
+    });
+    document.getElementById("link").value = await getPropathlimaLink() || ""
+    document.getElementById("link-button").addEventListener("click", async () => {
+        const link = document.getElementById("link").value.trim();
+        if (!link) {
+            alert("Please fill out the link.");
+            return;
+        }
+        await editPropathlimaLink(link);
+    });
+    document.getElementById("username").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+        event.preventDefault(); // prevent form submission if inside a form
+        document.getElementById("password").focus();
+        }
+    });
+    document.getElementById("password").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+        event.preventDefault(); // prevent form submission if inside a form
+        document.getElementById("login-button").click();
+        }
+    });
+    document.getElementById("login-button").addEventListener("click",async () => {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        if (!username || !password) {
+            alert("Please fill out both fields.");
+            return;
+        }
+        
+        // Call the grantAcess function imported from index.js
+        await grantAcess(username, password);
+        if (await isXIPresent()){
+            document.getElementById("delete-xi-img").disabled = false;
+        }
+        else{
+            document.getElementById("delete-xi-img").disabled = true;
+        }
+        let storedHashes = JSON.parse(localStorage.getItem("deleteHashes")) || [];
+        if (storedHashes.length > 0) {
+            await deleteHashes(storedHashes);
+        };
+        sessionStorage.removeItem("deleteHashes");
+        localStorage.removeItem("deleteHashes");
+    });
+    document.getElementById("create-player-button").addEventListener("click", () => {
+        const playerName = document.getElementById("player-name").value.trim();
+        const playerNumber = document.getElementById("player-number").value;
+        const playerPosition = document.getElementById("player-position").value;
+        if (!playerName || !playerNumber || !playerPosition) {
+            alert("Please fill out all fields.");
+            return;
+        }
+
+        createPlayer(playerName, playerNumber, playerPosition);
+    });
+    document.getElementById("update-button").addEventListener("click", async () => {
+        const playerName = document.getElementById("player-update").value;
+        const season = document.getElementById("player-update-season").value;
+        const changeGoals = document.getElementById("change-goals").value;
+        const changeAssists = document.getElementById("change-assists").value;
+        const changeAppearances = document.getElementById("change-appearances").value;
+        if (!playerName || !season || season=="new" || !changeGoals || !changeAssists || !changeAppearances) {
+            alert("Please fill out all fields.");
+            return;
+        }
+        if (changeGoals < 0 || changeAssists < 0 || changeAppearances < 0) {
+            alert("A value can't be negative!");
+            return;
+        }
+        await updatePlayerStats(playerName, changeGoals, changeAssists, changeAppearances, season);
+        optsseason.innerHTML = '<option value="" disabled selected>Select a season</option><option value="new">➕ Add new season</option>';
+            document.getElementById("season-update").innerHTML = '<option value="" disabled selected>Select a season</option>';
+            document.getElementById("season-delete").innerHTML = '<option value="" disabled selected>Select a season</option>';
+            await fetchSeasons("player-update-season",season);
+            await fetchSeasons("season-update");
+            await fetchSeasons("season-delete");
+    });
+    document.getElementById("update-season").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const season = document.getElementById("season-update").value;
+        const newseasonname = document.getElementById("change-season-name").value.trim();
+        if (!season || !newseasonname) {
+            alert("Please select a season to edit and its new name.");
+            return;
+        }
+        if (
+            newseasonname &&
+            (
+                /[\/.#$\[\]]/.test(newseasonname) ||
+                (
+                    (/(\d{4})-(\d{4})/.test(newseasonname) === false && /(\d{4})/.test(newseasonname) === false)
+                ) ||
+                (
+                    // Detect any (\d{n}) with n > 4
+                    (newseasonname.match(/\d+/g) || []).some(num => num.length > 4)
+                )
+            )
+        ) {
+            alert("Invalid season name. Please avoid special characters like / . # $ [ ] and follow the examples. Also, years must be 4 digits.");
+            return;
+        }
+            loader.style.display = "flex";
+            await editSeason(season, newseasonname);
+            optsseason.innerHTML = '<option value="" disabled selected>Select a season</option><option value="new">➕ Add new season</option>';
+            document.getElementById("season-update").innerHTML = '<option value="" disabled selected>Select a season</option>';
+            document.getElementById("season-delete").innerHTML = '<option value="" disabled selected>Select a season</option>';
+            await fetchSeasons("player-update-season");
+            await fetchSeasons("season-update");
+            await fetchSeasons("season-delete");
+            loader.style.display = "none";
+    });
+    document.getElementById("delete-season").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const season = document.getElementById("season-delete").value;
+        if (!season) {
+            alert("Please select a season to delete.");
+            return;
+        }
+        
+        if (confirm(`Are you sure you want to delete the season ${season}? This will delete all players' stats for this season.`)) {
+            loader.style.display = "flex";
+            await deleteSeason(season);
+            optsseason.innerHTML = '<option value="" disabled selected>Select a season</option><option value="new">➕ Add new season</option>';
+            document.getElementById("season-update").innerHTML = '<option value="" disabled selected>Select a season</option>';
+            document.getElementById("season-delete").innerHTML = '<option value="" disabled selected>Select a season</option>';
+            await fetchSeasons("player-update-season");
+            await fetchSeasons("season-update");
+            await fetchSeasons("season-delete");
+            loader.style.display = "none";
+        }
+    });
+    document.getElementById("delete-button").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const playerName = document.getElementById("player-delete").value;
+        if (!playerName) {
+            alert("Please select a player to delete.");
+            return;
+        }
+        
+        if (confirm(`Are you sure you want to delete ${playerName}?`)) {
+            loader.style.display = "flex";
+            // Call the deletePlayer function imported from index.js
+            await deletePlayer(playerName);
+            loader.style.display = "none";
+        }
+    });
+
+    document.getElementById("add-match-button").addEventListener("click", () => {
+        const matchDate = document.getElementById("match-create").value;
+        const matchTime = document.getElementById("match-time").value;
+        const matchMatchday = document.getElementById("match-matchday").value.trim();
+        const matchStadium = document.getElementById("match-stadium").value;
+        const matchOpponent = document.getElementById("match-opponent").value.trim();
+        if (!matchDate || !matchTime || !matchMatchday || !matchStadium || !matchOpponent) {
+            alert("Please fill out all fields.");
+            return;
+        }
+
+        createMatch(matchDate, matchTime, matchMatchday, matchStadium, matchOpponent);
+    });
+    document.getElementById("mod-add-match-button").addEventListener("click", () => {
+        const matchDate = document.getElementById("mod-match-create").value;
+        const matchTime = document.getElementById("mod-match-time").value;
+        const matchMatchday = document.getElementById("mod-match-matchday").value.trim();
+        const matchStadium = document.getElementById("mod-match-stadium").value;
+        const matchOpponent = document.getElementById("mod-match-opponent").value.trim();
+        if (!matchDate || !matchTime || !matchMatchday || !matchStadium || !matchOpponent) {
+            alert("Please fill out all fields.");
+            return;
+        }
+
+        createMatch(matchDate, matchTime, matchMatchday, matchStadium, matchOpponent);
+    });
+
+    document.getElementById("update-match-button").addEventListener("click", async () => {
+        const matchDate = document.getElementById("match-update").value;
+        const matchTime = document.getElementById("match-update-time").value;
+        const matchMatchday = document.getElementById("update-match-matchday").value.trim();
+        const matchStadium = document.getElementById("update-match-stadium").value;
+        const matchOpponent = document.getElementById("update-match-opponent").value.trim();
+        const matchResult = document.getElementById("match-result").value.trim();
+        const playerName = document.getElementById("player-match-update").value;
+        const matchGoalMinute = document.getElementById("match-goal-minute").value;
+        if (!(matchDate && (matchResult || matchTime || (playerName && matchGoalMinute) || matchStadium || matchOpponent || matchMatchday))) {
+            alert("Please fill out all fields.");
+            return;
+        }
+
+        await updateMatch(matchDate,matchTime, playerName, matchGoalMinute, matchResult, matchStadium, matchOpponent, matchMatchday);
+        await populateMatchSelect('match-update');
+        await populateMatchSelect('match-delete');
+        await populateMatchSelect('live-match-score');
+
+        const newmatch = await getMatchByDate(matchDate);
+        document.getElementById("match-update").value = matchDate;
+        document.getElementById("all-goals").value =  displayGoals(newmatch.Goals);
+    });
+    document.getElementById("mod-update-match-button").addEventListener("click", async () => {
+        const matchDate = document.getElementById("mod-match-update").value;
+        const matchTime = document.getElementById("mod-match-update-time").value;
+        const matchMatchday = document.getElementById("mod-update-match-matchday").value.trim();
+        const matchStadium = document.getElementById("mod-update-match-stadium").value;
+        const matchOpponent = document.getElementById("mod-update-match-opponent").value.trim();
+        const matchResult = document.getElementById("mod-match-result").value.trim();
+        const playerName = document.getElementById("mod-player-match-update").value;
+        const matchGoalMinute = document.getElementById("mod-match-goal-minute").value;
+        if (!(matchDate && (matchResult || matchTime || (playerName && matchGoalMinute) || matchStadium || matchOpponent || matchMatchday))) {
+            alert("Please fill out all fields.");
+            return;
+        }
+
+        await updateMatch(matchDate,matchTime, playerName, matchGoalMinute, matchResult, matchStadium, matchOpponent, matchMatchday);
+        await populateMatchSelect('mod-match-update');
+        await populateMatchSelect('mod-match-delete');
+        await populateMatchSelect('mod-live-match-score');
+
+        const newmatch = await getMatchByDate(matchDate);
+        document.getElementById("mod-match-update").value = matchDate;
+        document.getElementById("mod-all-goals").value =  displayGoals(newmatch.Goals);
+    });
+
+    document.getElementById("delete-match-button").addEventListener("click",async () => {
+        const matchDate = document.getElementById("match-delete").value;
+        if (!matchDate) {
+            alert("Please select a match to delete.");
+            return;
+        }
+
+        if (confirm(`Are you sure you want to delete the match on ${matchDate}?`)) {
+            // Call the deleteMatch function imported from index.js
+            await deleteMatch(matchDate);
+        }
+    });
+    document.getElementById("mod-delete-match-button").addEventListener("click",async () => {
+        const matchDate = document.getElementById("mod-match-delete").value;
+        if (!matchDate) {
+            alert("Please select a match to delete.");
+            return;
+        }
+
+        if (confirm(`Are you sure you want to delete the match on ${matchDate}?`)) {
+            // Call the deleteMatch function imported from index.js
+            await deleteMatch(matchDate);
+        }
+    });
+    document.getElementById("update-info-button").addEventListener("click", async () => {
+        const player = document.getElementById("player-update-info").value;
+        const number = document.getElementById("edit-player-number").value;
+        const position = document.getElementById("edit-player-position").value;
+        if (!player) {
+            alert("Please select a player to edit his info.");
+            return;
+        }
+        if (!number || !position) {
+            alert("Please fill number and position fields.");
+            return;
+        }
+        const loader = document.getElementById("loader");
+        loader.style.display = "flex";
+        const img = document.getElementById("info-img").files[0];
+        const birth = document.getElementById("birth-info").value;
+        const isRoster = document.getElementById("isRoster-info").checked;
+        const desc = document.getElementById("desc-info").value;
+        const insta = document.getElementById("insta-info").value;
+        const Ethnicity = document.getElementById("country-info").value;
+        const cardImg = document.getElementById("card-img").files[0];
+        await updatePlayerInfo(player,birth,isRoster,desc,img, insta, Ethnicity, cardImg, number, position);
+        const playerNew = await getPlayerByName(player);
+        if(playerNew.info.ImageUrl){
+            document.getElementById("delete-img").disabled = false;
+        }
+        else{
+            document.getElementById("delete-img").disabled = true;  
+        }
+        if(playerNew.info.CardUrl){
+            document.getElementById("delete-card-img").disabled = false;
+        }
+        else{
+            document.getElementById("delete-card-img").disabled = true;  
+        }
+        document.getElementById("info-img").value = "";
+        document.getElementById("card-img").value = "";
+        loader.style.display = "none";
+    });
+    const opts = document.getElementById("player-update-info")
+        opts.addEventListener("change", async () => {
+        const selectedValue = opts.value;
+        const user = await getPlayerByName(selectedValue);
+        if (user) {
+            document.getElementById("edit-player-number").value = user.info.Number ?? "";
+            document.getElementById("edit-player-position").value = user.info.Position ?? "";
+            document.getElementById("birth-info").value = user.info.Birthday ?? "";
+            document.getElementById("isRoster-info").checked = user.info.isRoster ?? false;
+            document.getElementById("isRoster-info").dispatchEvent(new Event("change"));
+            document.getElementById("desc-info").value = user.info.Description ?? "";
+            document.getElementById("insta-info").value = user.info.Instagram ?? "";
+            document.getElementById("country-info").value = user.info.Ethnicity ?? "";
+            if(user.info.ImageUrl && user.info.ImageUrl !== ""){
+                document.getElementById("delete-img").disabled = false;
+            }
+            else{
+                document.getElementById("delete-img").disabled = true;
+            }
+            if(user.info.CardUrl && user.info.CardUrl !== ""){
+                document.getElementById("delete-card-img").disabled = false;
+            }
+            else{
+                document.getElementById("delete-card-img").disabled = true;
+            }
+        }
+        document.getElementById("info-img").value = "";
+        document.getElementById("card-img").value = "";
+    });
+    const stadopts = document.getElementById("stadium-update")
+        stadopts.addEventListener("change", async () => {
+        const selectedValue = stadopts.value;
+        const stadium = await getStadiumByName(selectedValue);
+        if (stadium) {
+            document.getElementById("isRegistered-info").checked = stadium.isRegistered ?? false;
+            document.getElementById("stadium-link").value = stadium.MapLink ?? "";
+            document.getElementById("isRegistered-info").dispatchEvent(new Event("change"));
+            document.getElementById("stadium-lat").value = stadium.Latitude ?? "";
+            document.getElementById("stadium-lon").value = stadium.Longitude ?? "";
+        }else {
+            document.getElementById("isRegistered-info").checked = false;
+            document.getElementById("stadium-link").value = "";
+            document.getElementById("isRegistered-info").dispatchEvent(new Event("change"));
+            document.getElementById("stadium-lat").value = "";
+            document.getElementById("stadium-lon").value = "";
+        }
+    });
+    const optsmupd = document.getElementById("match-update")
+    optsmupd.addEventListener("change", async () => {
+        const selectedValue = optsmupd.value;
+        const match = await getMatchByDate(selectedValue);
+        if (match) {
+            document.getElementById("match-update-time").value = match.Time ?? "";
+            document.getElementById("update-match-matchday").value = match.Matchday ?? "";
+            document.getElementById("match-result").value = match.Result ?? "TBD";
+            document.getElementById("all-goals").value =  displayGoals(match.Goals);
+            const stadiumSelect = document.getElementById("update-match-stadium");
+            const stadiumIndex = Array.from(stadiumSelect.options).findIndex(option => option.value === match.stadium);
+            stadiumSelect.selectedIndex = stadiumIndex > -1 ? stadiumIndex : 0;
+            document.getElementById("update-match-opponent").value = match.Rival ?? "";
+        }
+        document.getElementById("player-match-update").selectedIndex = 0;
+        document.getElementById("match-goal-minute").value = "";
+    });
+    const optsmpupd = document.getElementById("player-match-update")
+    optsmpupd.addEventListener("change", async () => {
+        const matchselect = document.getElementById("match-update").value;
+        if (matchselect != ""){
+            const minutes = await getPlayerGoalsMinutes(matchselect, optsmpupd.value);
+            if (minutes) {
+                document.getElementById("match-goal-minute").value = minutes ?? undefined;
+            }
+            else{
+                document.getElementById("match-goal-minute").value = "";
+            }
+        }
+    });
+    const modoptsmupd = document.getElementById("mod-match-update")
+    modoptsmupd.addEventListener("change", async () => {
+        const selectedValue = modoptsmupd.value;
+        const match = await getMatchByDate(selectedValue);
+        if (match) {
+            document.getElementById("mod-match-update-time").value = match.Time ?? "";
+            document.getElementById("mod-update-match-matchday").value = match.Matchday ?? "";
+            document.getElementById("mod-match-result").value = match.Result ?? "TBD";
+            document.getElementById("mod-all-goals").value =  displayGoals(match.Goals);
+            const stadiumSelect = document.getElementById("mod-update-match-stadium");
+            const stadiumIndex = Array.from(stadiumSelect.options).findIndex(option => option.value === match.stadium);
+            stadiumSelect.selectedIndex = stadiumIndex > -1 ? stadiumIndex : 0;
+            document.getElementById("mod-update-match-opponent").value = match.Rival ?? "";
+        }
+        document.getElementById("mod-player-match-update").selectedIndex = 0;
+        document.getElementById("mod-match-goal-minute").value = "";
+    });
+    const modoptsmpupd = document.getElementById("mod-player-match-update")
+    modoptsmpupd.addEventListener("change", async () => {
+        const matchselect = document.getElementById("mod-match-update").value;
+        if (matchselect != ""){
+            const minutes = await getPlayerGoalsMinutes(matchselect, modoptsmpupd.value);
+            if (minutes) {
+                document.getElementById("mod-match-goal-minute").value = minutes ?? undefined;
+            }
+            else{
+                document.getElementById("mod-match-goal-minute").value = "";
+            }
+        }
+    });
+    const optsUptd = document.getElementById("player-update")
+    optsUptd.addEventListener("change", async () => {
+        const selectedValue = optsUptd.value;
+        const user = await getPlayerByName(selectedValue);
+        const seasonSelectElem = document.getElementById("player-update-season");
+        let selectedSeason = null;
+        if (seasonSelectElem && seasonSelectElem.selectedIndex > -1) {
+            const option = seasonSelectElem.options[seasonSelectElem.selectedIndex];
+            if (option && !option.disabled && option.value) {
+                selectedSeason = option.value;
+            }
+        }
+        if (user && selectedSeason) {
+            if (user.stats[selectedSeason] === undefined){
+                document.getElementById("change-goals").value = 0;
+                document.getElementById("change-assists").value = 0;
+                document.getElementById("change-appearances").value = 0;
+            }
+            else{
+                document.getElementById("change-goals").value = user.stats[selectedSeason].Goals ?? 0;
+                document.getElementById("change-assists").value = user.stats[selectedSeason].Assists ?? 0;
+                document.getElementById("change-appearances").value = user.stats[selectedSeason].Appearances ?? 0;
+            }
+        }
+        else if (user && !selectedSeason){
+            document.getElementById("change-goals").value = 0;
+            document.getElementById("change-assists").value = 0;
+            document.getElementById("change-appearances").value = 0;
+        }
+    });
+    const optsseason = document.getElementById("player-update-season")
+    optsseason.addEventListener("change", async () => {
+        const selectedSeason = optsseason.value;
+        const selectedplayer = optsUptd.value;
+        if (selectedSeason === "new") {
+            let newSeason = prompt("Enter new season: (can't include special characters like / . # $ [ ] )\n(e.g.,Propathlima 2023-2024 or Kipelo 2023)");
+            while (
+                newSeason &&
+                (
+                    /[\/.#$\[\]]/.test(newSeason) ||
+                    (
+                        (/(\d{4})-(\d{4})/.test(newSeason) === false && /(\d{4})/.test(newSeason) === false)
+                    ) ||
+                    (
+                        // Detect any (\d{n}) with n > 4
+                        (newSeason.match(/\d+/g) || []).some(num => num.length > 4)
+                    )
+                )
+            ) {
+                alert("Invalid season name. Please avoid special characters like / . # $ [ ] and follow the examples. Also, years must be 4 digits.");
+                newSeason = prompt("Enter new season: (can't include special characters like / . # $ [ ] )\n(e.g.,Propathlima 2023-2024 or Kipelo 2023)");
+                if (newSeason) newSeason = newSeason.trim(); // user pressed cancel
+            }
+            if (newSeason) {
+                newSeason = newSeason.trim();
+                if (Array.from(optsseason.options).some(opt => opt.value === newSeason)) {
+                    alert("This season already exists. Please choose a different name.");
+                    optsseason.value = "" // revert to first option
+                    return;
+                }
+                let seasonOptions = Array.from(optsseason.options)
+                    .map(opt => opt.value)
+                    .filter(val => val !== "new" && val !== "");
+                optsseason.innerHTML = '<option value="" disabled selected>Select a season</option><option value="new">➕ Add new season</option>';
+                seasonOptions.push(newSeason);
+                seasonOptions = sortBySeason(seasonOptions).reverse();
+                seasonOptions.forEach(season => {
+                    const option = document.createElement("option");
+                    option.value = season;
+                    option.text = season;
+                    optsseason.appendChild(option);
+                });
+                optsseason.value = newSeason; // auto-select new season
+            } 
+            else{
+                optsseason.value = ""; // revert to first option if no input
+            }
+            return
+        }
+        if (selectedplayer && selectedSeason) {
+            const player = await getPlayerByName(selectedplayer);
+            if (player && selectedSeason) {
+                if (player.stats[selectedSeason] === undefined){
+                document.getElementById("change-goals").value = 0;
+                document.getElementById("change-assists").value = 0;
+                document.getElementById("change-appearances").value = 0;
+                }
+                else{
+                    document.getElementById("change-goals").value = player.stats[selectedSeason].Goals ?? 0;
+                    document.getElementById("change-assists").value = player.stats[selectedSeason].Assists ?? 0;
+                    document.getElementById("change-appearances").value = player.stats[selectedSeason].Appearances ?? 0;
+                }
+            }
+        }
+    });
+    document.getElementById("delete-img").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const user = document.getElementById("player-update-info").value;
+        if (confirm(`Are you sure you want to delete the image for player: ${user}?`)) {
+            loader.style.display = "flex";
+            event.stopPropagation(); // Prevent the click event from propagating to the parent elements
+            event.preventDefault(); // Prevent any default action, if necessary
+            await deleteImage(user);
+            document.getElementById("delete-img").disabled = true;
+            loader.style.display = "none";
+        }
+    });
+    document.getElementById("delete-card-img").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const user = document.getElementById("player-update-info").value;
+        if (confirm(`Are you sure you want to delete the card image for player: ${user}?`)) {
+            loader.style.display = "flex";
+            event.stopPropagation(); // Prevent the click event from propagating to the parent elements
+            event.preventDefault(); // Prevent any default action, if necessary
+            await deleteCardImage(user);
+            document.getElementById("delete-card-img").disabled = true;
+            loader.style.display = "none";
+        }
+    });
+
+    document.getElementById("upload-gallery-button").addEventListener("click",async () => {
+        const loader = document.getElementById("loader");
+        const folder = document.getElementById("new-gallery-folder").value.trim();
+        const existingfolder = document.getElementById("gallery-folder").value;
+        const imgs = document.getElementById("gallery-img").files;
+        const video = document.getElementById("gallery-video").value;
+        const videoCaption = document.getElementById("gallery-video-lbl").value.trim();
+        if (folder && existingfolder || !folder && !existingfolder) {
+            alert("Please select one folder to upload the image. Don't select an existing folder and a new one at the same time.");
+            return;
+        }
+        if((!imgs || imgs.length === 0) && !video){
+            alert("Please select images or a video to upload.");
+            return;
+        }
+        loader.style.display = "flex";
+        const folderName = folder ? folder : existingfolder;
+        await addImageOrVideo(imgs, video,videoCaption, folderName);
+        loader.style.display = "none";
+    });
+
+    document.getElementById("delete-gallery-button").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const folder = document.getElementById("delete-from-folder").value;
+        const deletehash = document.getElementById("delete-image").value;
+        const video = document.getElementById("delete-video").value;
+        if (!folder) {
+            alert("Please select a folder to delete from.");
+            return;
+        }
+        if (!deletehash && !video) {
+            alert("Please select an image or a video to delete.");
+            return;
+        }
+        loader.style.display = "flex";
+        await deleteImageOrVideo(folder, deletehash, video);
+        await populateImagesSelect(folder, "delete-image");
+        document.getElementById("edit-image").innerHTML = '<option value="" selected>Select an image</option>';
+        document.getElementById("edit-image").dispatchEvent(new Event("change"));
+        await populateVideosSelect(folder, "delete-video");
+        document.getElementById("edit-video").innerHTML = '<option value="" selected>Select a video</option>';
+        document.getElementById("edit-video").dispatchEvent(new Event("change"));
+        document.getElementById("image-preview").style.display = "none";
+        document.getElementById("video-preview").style.display = "none";
+        loader.style.display = "none";
+    });
+    document.getElementById("edit-gallery-button").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        const folder = document.getElementById("edit-from-folder").value;
+        const img = document.getElementById("edit-image").options[document.getElementById("edit-image").selectedIndex].text;
+        const imgCaption = document.getElementById("edit-image-caption").value.trim();
+        const video = document.getElementById("edit-video").value;
+        const videoCaption = document.getElementById("edit-video-caption").value.trim();
+        if (!folder) {
+            alert("Please select a folder to edit captions from.");
+            return;
+        }
+        if (!img && !video) {
+            alert("Please select an image or a video to edit it's caption.");
+            return;
+        }
+        loader.style.display = "flex";
+        await editImageOrVideoCaption(folder, img,imgCaption, video,videoCaption);
+        const selectedElement = document.getElementById("edit-image");
+        selectedElement.selectedIndex = 0;
+        const selectedVideoElement = document.getElementById("edit-video");
+        selectedVideoElement.selectedIndex = 0;
+        document.getElementById("edit-image-preview").style.display = "none";
+        document.getElementById("edit-image-caption").style.display = "none";
+        document.getElementById("edit-video-preview").style.display = "none";
+        document.getElementById("edit-video-caption").style.display = "none";
+        loader.style.display = "none";
+    });
+
+    document.getElementById("delete-folder-button").addEventListener("click",async () => {
+        const loader = document.getElementById("loader");
+        const folder = document.getElementById("delete-folder").value;
+        if (!folder) {
+            alert("Please select a folder to delete.");
+            return;
+        }
+        
+        if (confirm(`Are you sure you want to delete the folder ${folder}?`)) {
+            // Call the deleteImageOrVideo function imported from index.js
+            loader.style.display = "flex";
+            await deleteFolder(folder);
+            loader.style.display = "none";
+        }
+    });
+
+    document.getElementById("delete-from-folder").addEventListener("change", async () => {
+        const folder = document.getElementById("delete-from-folder").value;
+        await populateImagesSelect(folder, "delete-image");
+        await populateVideosSelect(folder, "delete-video");
+    });
+    document.getElementById("edit-from-folder").addEventListener("change", async () => {
+        const folder = document.getElementById("edit-from-folder").value;
+        await populateImagesSelect(folder, "edit-image");
+        await populateVideosSelect(folder, "edit-video");
+    });
+
+    document.getElementById("delete-image").addEventListener("change", () => {
+        const selectedElement = document.getElementById("delete-image");
+        const img = selectedElement.options[selectedElement.selectedIndex].text;
+        if (img && img != "Select an image") {
+            document.getElementById("image-preview").src = `${img}`;
+            document.getElementById("image-preview").style.display = "block";
+        } else {
+            document.getElementById("image-preview").style.display = "none";
+        }
+    });
+    document.getElementById("edit-image").addEventListener("change", async () => {
+        const selectedElement = document.getElementById("edit-image");
+        const img = selectedElement.options[selectedElement.selectedIndex].text;
+        const selectedFolderElement = document.getElementById("edit-from-folder");
+        const folder = selectedFolderElement.options[selectedFolderElement.selectedIndex].text;
+        if (img && img != "Select an image") {
+            document.getElementById("edit-image-preview").src = `${img}`;
+            document.getElementById("edit-image-caption").value = await getImageCaption(folder,img);
+            document.getElementById("edit-image-preview").style.display = "block";
+            document.getElementById("edit-image-caption").style.display = "block";
+        } else {
+            document.getElementById("edit-image-caption").value = "";
+            document.getElementById("edit-image-caption").style.display = "none";
+            document.getElementById("edit-image-preview").style.display = "none";
+        }
+    });
+
+    function getEmbedUrl(youtubeUrl) {
+        const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|v\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+        const match = youtubeUrl.match(regex);
+        return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    }
+
+    document.getElementById("delete-video").addEventListener("change", () => {
+        const selectedElement = document.getElementById("delete-video");
+        const video = selectedElement.value
+        if (video) {
+            const embed = getEmbedUrl(video);
+            document.getElementById("video-preview").src = `${embed}`;
+            document.getElementById("video-preview").style.display = "block";
+        } else {
+            document.getElementById("video-preview").style.display = "none";
+        }
+    });
+    document.getElementById("edit-video").addEventListener("change", async () => {
+        const selectedElement = document.getElementById("edit-video");
+        const video = selectedElement.value
+        const selectedFolderElement = document.getElementById("edit-from-folder");
+        const folder = selectedFolderElement.options[selectedFolderElement.selectedIndex].text;
+        if (video) {
+            const embed = getEmbedUrl(video);
+            document.getElementById("edit-video-preview").src = `${embed}`;
+            document.getElementById("edit-video-caption").value = await getVideoCaption(folder,video);
+            document.getElementById("edit-video-preview").style.display = "block";
+            document.getElementById("edit-video-caption").style.display = "block";
+        } else {
+            document.getElementById("edit-video-caption").value = "";
+            document.getElementById("edit-video-caption").style.display = "none";
+            document.getElementById("edit-video-preview").style.display = "none";
+        }
+    });
+
+    document.getElementById("article-submit").addEventListener("click", async () => {
+        const title = document.getElementById("title").value.trim();
+        const type = document.getElementById("article-type").value;
+        const text = CKEDITOR.instances['article-text'].getData();
+        const author = document.getElementById("author").value.trim();
+        const loader = document.getElementById("loader");
+        if(!title || !type || !text || !author){
+            alert("Please fill out all fields.");
+            return;
+        }
+        loader.style.display = "flex";
+        await createArticle(title, text, author, type, JSON.parse(sessionStorage.getItem("deleteHashes")) || []);
+        sessionStorage.removeItem("deleteHashes");
+        await populateArticleSelect('article-delete');
+        loader.style.display = "none";
+    });
+    document.getElementById("article-delete-button").addEventListener("click", async () => {
+        const article = document.getElementById("article-delete").value;
+        const loader = document.getElementById("loader");
+        if (!article) {
+            alert("Please select an article to delete.");
+            return;
+        };
+
+        if (confirm(`Are you sure you want to delete the article ${article}?`)) {
+            loader.style.display = 'flex';
+            // Call the deleteArticle function imported from index.js
+            await deleteArticle(article);
+            await populateArticleSelect('article-delete');
+            loader.style.display = 'none';
+        }
+    });
+
+    document.getElementById("create-staff-button").addEventListener("click", async () => {
+        const staffName = document.getElementById("staff-name").value.trim();
+        const staffPosition = document.getElementById("staff-position").value.trim();
+        if (!staffName || !staffPosition ) {
+            alert("Please fill out all fields.");
+            return;
+        }
+
+        await createStaff(staffName, staffPosition);
+        await populateStaffSelect('staff-delete');
+        await populateStaffSelect('staff-update-info');
+    });
+    
+    document.getElementById("update-staff-info-button").addEventListener("click", async () => {
+        const staffName = document.getElementById("staff-update-info").value;
+        const loader = document.getElementById("loader");
+        if(!staffName){
+            alert("Please select a staff member to update.");
+            return;
+        }
+        loader.style.display = "flex";
+        const staffBirthday = document.getElementById("staff-birth-info").value;
+        const staffInstagram = document.getElementById("staff-insta-info").value;
+        const staffDescription = document.getElementById("staff-desc-info").value;
+        const staffEthnicity = document.getElementById("staff-country-info").value;
+        const staffImg = document.getElementById("staff-img").files[0];
+        const staffCardImg = document.getElementById("staff-card-img").files[0];
+        await updateStaff(staffName, staffImg, staffCardImg, staffBirthday, staffDescription, staffInstagram, staffEthnicity, );
+        const staffNew = await getStaffByName(staffName);
+        if(staffNew.ImageUrl){
+            document.getElementById("delete-staff-img").disabled = false;
+        }
+        else{
+            document.getElementById("delete-staff-img").disabled = true;  
+        }
+        if(staffNew.CardUrl){
+            document.getElementById("delete-staff-card-img").disabled = false;
+        }
+        else{
+            document.getElementById("delete-staff-card-img").disabled = true;  
+        }
+        document.getElementById("staff-img").value = "";
+        document.getElementById("staff-card-img").value = "";
+        loader.style.display = "none";
+    });
+    const optsstaff = document.getElementById("staff-update-info")
+        optsstaff.addEventListener("change", async () => {
+        const selectedValue = optsstaff.value;
+        const user = await getStaffByName(selectedValue);
+        if (user) {
+            document.getElementById("staff-birth-info").value = user.Birthday ?? "";
+            document.getElementById("staff-desc-info").value = user.Description ?? "";
+            document.getElementById("staff-insta-info").value = user.Instagram ?? "";
+            document.getElementById("staff-country-info").value = user.Ethnicity ?? "";
+            if(user.ImageUrl && user.ImageUrl !== ""){
+                document.getElementById("delete-staff-img").disabled = false;
+            }
+            else{
+                document.getElementById("delete-staff-img").disabled = true;
+            }
+            if(user.CardUrl && user.CardUrl !== ""){
+                document.getElementById("delete-staff-card-img").disabled = false;
+            }
+            else{
+                document.getElementById("delete-staff-card-img").disabled = true;
+            }
+        }
+        document.getElementById("staff-img").value = "";
+        document.getElementById("staff-card-img").value = "";
+    });
+
+
+
+    document.getElementById("delete-staff-button").addEventListener("click", async () => {
+        const staff = document.getElementById("staff-delete").value;
+        const loader = document.getElementById("loader");
+        if (!staff) {
+            alert("Please select a staff member to delete.");
+            return;
+        }
+        
+        if (confirm(`Are you sure you want to delete the staff member ${staff}?`)) {
+            loader.style.display = "flex";
+            // Call the deleteStaff function imported from index.js
+            await deleteStaff(staff);
+            await populateStaffSelect('staff-delete');
+            await populateStaffSelect('staff-update-info');
+            loader.style.display = "none";
+        }
+    });
+
+    document.getElementById("delete-staff-img").addEventListener("click",async () => {
+        const user = document.getElementById("staff-update-info").value;
+        const loader = document.getElementById("loader");
+        if (confirm(`Are you sure you want to delete the image for staff: ${user}?`)) {
+            loader.style.display = "flex";
+            event.stopPropagation(); // Prevent the click event from propagating to the parent elements
+            event.preventDefault(); // Prevent any default action, if necessary
+            await deleteStaffImage(user);
+            document.getElementById("delete-staff-img").disabled = true;
+            loader.style.display = "none";
+        }
+    });
+    document.getElementById("delete-staff-card-img").addEventListener("click",async () => {
+        const user = document.getElementById("staff-update-info").value;
+        const loader = document.getElementById("loader");
+        if (confirm(`Are you sure you want to delete the card image for staff: ${user}?`)) {
+            loader.style.display = "flex";
+            event.stopPropagation(); // Prevent the click event from propagating to the parent elements
+            event.preventDefault(); // Prevent any default action, if necessary
+            await deleteStaffCardImage(user);
+            document.getElementById("delete-staff-card-img").disabled = true;
+            loader.style.display = "none";
+        }
+    });
+    document.getElementById("upload-xi-button").addEventListener("click",async () => {
+        const XIfile = document.getElementById("xi-upload").files[0];
+        const loader = document.getElementById("loader");
+        if (!XIfile) {
+            alert("Please upload an image of the XI.");
+            return;
+        }
+
+        loader.style.display = "flex";
+        await uploadXIImage(XIfile);
+        document.getElementById("delete-xi-img").disabled = false;
+        loader.style.display = "none";
+    });
+    document.getElementById("delete-xi-img").addEventListener("click", async () => {
+        const loader = document.getElementById("loader");
+        if (confirm(`Are you sure you want to delete the image for the current XI?`)) {
+            loader.style.display = "flex";
+            event.stopPropagation(); // Prevent the click event from propagating to the parent elements
+            event.preventDefault(); // Prevent any default action, if necessary
+            await deleteXIImage();
+            document.getElementById("delete-xi-img").disabled = true;
+            loader.style.display = "none";
+        }
+    });
+    document.getElementById("isRoster-info").addEventListener("change", () => {
+        const isRoster = document.getElementById("isRoster-info").checked;
+        if (isRoster) {
+            requestAnimationFrame(() => {
+                document.getElementById("rosterData").style.display = "block";
+                document.getElementById("rosterData").style.maxHeight = document.getElementById("rosterData").scrollHeight + "px";
+                document.getElementById("rosterData").classList.add("visible");
+                document.getElementById("rosterData").classList.remove("hidden");
+            });
+        } else {
+            document.getElementById("rosterData").style.maxHeight = "0px";
+            document.getElementById("rosterData").classList.add("hidden");
+            document.getElementById("rosterData").classList.remove("visible");
+            setTimeout(() => {
+              if (!isRoster) document.getElementById("rosterData").style.display = "none";
+          }, 600); 
+        }
+    });
+    document.getElementById("delete-stadium-button").addEventListener("click",async () => {
+        const stadium = document.getElementById("stadium-delete").value;
+        if (!stadium) {
+            alert("Please select a stadium to delete.");
+            return;
+        }
+
+        if (confirm(`Are you sure you want to delete the stadium ${stadium}?`)) {
+            // Call the deleteMatch function imported from index.js
+            await deleteStadium(stadium);
+            document.getElementById("stadium-update").innerHTML = '<option disabled value="" selected>Select a stadium</option>';
+            document.getElementById("stadium-update").dispatchEvent(new Event("change"));
+            await populateStadiumSelect('match-stadium');
+            await populateStadiumSelect('mod-match-stadium');
+            await populateStadiumSelect('stadium-update');
+            await populateStadiumSelect('stadium-delete');
+            await populateStadiumSelect('update-match-stadium');
+            await populateStadiumSelect('mod-update-match-stadium');
+        }
+    });
+    document.getElementById("isRegistered-info").addEventListener("change", () => {
+        const isRegistered = document.getElementById("isRegistered-info").checked;
+        if (isRegistered) {
+            requestAnimationFrame(() => {
+                document.getElementById("stadiumData").style.display = "block";
+                document.getElementById("stadiumData").style.maxHeight = document.getElementById("stadiumData").scrollHeight + "px";
+                document.getElementById("stadiumData").classList.add("visible");
+                document.getElementById("stadiumData").classList.remove("hidden");
+            });
+        } else {
+            document.getElementById("stadiumData").style.maxHeight = "0px";
+            document.getElementById("stadiumData").classList.add("hidden");
+            document.getElementById("stadiumData").classList.remove("visible");
+            setTimeout(() => {
+              if (!isRegistered) document.getElementById("stadiumData").style.display = "none";
+          }, 600); 
+        }
+    });
+    document.getElementById("create-isRegistered-info").addEventListener("change", () => {
+        const isRegistered = document.getElementById("create-isRegistered-info").checked;
+        if (isRegistered) {
+            requestAnimationFrame(() => {
+                document.getElementById("createStadiumData").style.display = "block";
+                document.getElementById("createStadiumData").style.maxHeight = document.getElementById("createStadiumData").scrollHeight + "px";
+                document.getElementById("createStadiumData").classList.add("visible");
+                document.getElementById("createStadiumData").classList.remove("hidden");
+            });
+        } else {
+            document.getElementById("createStadiumData").style.maxHeight = "0px";
+            document.getElementById("createStadiumData").classList.add("hidden");
+            document.getElementById("createStadiumData").classList.remove("visible");
+            setTimeout(() => {
+              if (!isRegistered) document.getElementById("createStadiumData").style.display = "none";
+          }, 600); 
+        }
+    });
+    document.getElementById("update-stadium-button").addEventListener("click", async () => {
+        const stadium = document.getElementById("stadium-update").value;
+        if (!stadium) {
+            alert("Please select a stadium to edit it's info.");
+            return;
+        }
+        const isRegistered = document.getElementById("isRegistered-info").checked;
+        const lat = document.getElementById("stadium-lat").value;
+        const lon = document.getElementById("stadium-lon").value;
+        const link = document.getElementById("stadium-link").value;
+        if (isRegistered && (!lat || !lon || !link)) {
+            alert("Please fill out all fields.");
+            return;
+        }
+        const loader = document.getElementById("loader");
+        loader.style.display = "flex";
+        await updateStadium(stadium,lat,lon,link, isRegistered);
+        loader.style.display = "none";
+    });
+    document.getElementById("create-stadium-button").addEventListener("click", async () => {
+        const greekname = document.getElementById("create-stadium-greekname").value.trim();
+        const isRegistered = document.getElementById("create-isRegistered-info").checked;
+        const lat = document.getElementById("create-stadium-lat").value;
+        const lon = document.getElementById("create-stadium-lon").value;
+        const link = document.getElementById("create-stadium-link").value;
+        if (isRegistered && (!greekname || !lat || !lon || !link)) {
+            alert("Please fill out all fields.");
+            return;
+        }
+        else if (!isRegistered && (!greekname)) {
+            alert("Please fill out all fields.");
+            return;
+        }
+        const loader = document.getElementById("loader");
+        loader.style.display = "flex";
+        await createStadium(greekname,lat,lon,link, isRegistered);
+        await populateStadiumSelect('match-stadium');
+        await populateStadiumSelect('mod-match-stadium');
+        await populateStadiumSelect('stadium-update');
+        await populateStadiumSelect('stadium-delete');
+        await populateStadiumSelect('update-match-stadium');
+        await populateStadiumSelect('mod-update-match-stadium');
+        document.getElementById("stadium-update").dispatchEvent(new Event("change"));
+        loader.style.display = "none";
+    });
+    document.getElementById("mod-start-match-button").addEventListener("click", async () => {    
+        if (confirm(`Are you sure you want to start the match?`)) {
+            let minutes = document.getElementById("mod-match-minute").value ?? 0;
+            await startMatch(minutes);
+            await showStatus(await isAdmin(auth.currentUser.uid));
+            document.getElementById("mod-match-minute").value = "";
+        }
+    });
+    document.getElementById("mod-end-half-match-button").addEventListener("click", async () => { 
+        if (confirm(`Are you sure you want to end the first half?`)) {
+            await matchHalf();
+            await showStatus(await isAdmin(auth.currentUser.uid));
+        }      
+    });
+    document.getElementById("mod-start-half-match-button").addEventListener("click", async () => {   
+        if (confirm(`Are you sure you want to start the second half?`)) {
+            let minutes = document.getElementById("mod-match-minute").value ?? 0;
+            await afterMatchHalf(minutes);
+            await showStatus(await isAdmin(auth.currentUser.uid));
+            document.getElementById("mod-match-minute").value = "";
+        }    
+    });
+    document.getElementById("mod-end-match-button").addEventListener("click", async () => {       
+        if (confirm(`Are you sure you want to end the match?`)) {
+            await finishMatch();
+            await showStatus(await isAdmin(auth.currentUser.uid));
+        }
+    });
+    document.getElementById("start-match-button").addEventListener("click", async () => {       
+        if (confirm(`Are you sure you want to start the match?`)) {
+            let minutes = document.getElementById("match-minute").value ?? 0;
+            await startMatch(minutes);
+            await showStatus(await isAdmin(auth.currentUser.uid));
+            document.getElementById("match-minute").value = "";
+        }
+    });
+    document.getElementById("end-half-match-button").addEventListener("click", async () => {       
+        if (confirm(`Are you sure you want to end the first half?`)) {
+            await matchHalf();
+            await showStatus(await isAdmin(auth.currentUser.uid));
+        } 
+    });
+    document.getElementById("start-half-match-button").addEventListener("click", async () => {       
+        if (confirm(`Are you sure you want to start the second half?`)) {
+            let minutes = document.getElementById("match-minute").value ?? 0;
+            await afterMatchHalf(minutes);
+            await showStatus(await isAdmin(auth.currentUser.uid));
+            document.getElementById("match-minute").value = "";
+        } 
+    });
+    document.getElementById("end-match-button").addEventListener("click", async () => {       
+        if (confirm(`Are you sure you want to end the match?`)) {
+            await finishMatch();
+            await showStatus(await isAdmin(auth.currentUser.uid));
+        }
+    });
+    document.getElementById("mod-match-minute").addEventListener("input", function () {
+    if (this.value < 0) {
+        this.value = 0;  // Reset to 0 if a negative number is entered
+    }
+    });
+    document.getElementById("match-minute").addEventListener("input", function () {
+    if (this.value < 0) {
+        this.value = 0;  // Reset to 0 if a negative number is entered
+    }
+    });
+
+    document.getElementById("home-goal-count").addEventListener("input", function () {
+    if (this.value < 0) {
+        this.value = 0;  // Reset to 0 if a negative number is entered
+    }
+    });
+
+    document.getElementById("mod-home-goal-count").addEventListener("input", function () {
+    if (this.value < 0) {
+        this.value = 0;  // Reset to 0 if a negative number is entered
+    }
+    });
+
+    document.getElementById("opponent-goal-count").addEventListener("input", function () {
+    if (this.value < 0) {
+        this.value = 0;  // Reset to 0 if a negative number is entered
+    }
+    });
+
+    document.getElementById("mod-opponent-goal-count").addEventListener("input", function () {
+    if (this.value < 0) {
+        this.value = 0;  // Reset to 0 if a negative number is entered
+    }
+    });
+
+    document.getElementById("live-match-score").addEventListener("change", async () => {
+        const selectedValue = document.getElementById("live-match-score").value;
+        const match = await getMatchByDate(selectedValue);
+        if (match) {
+        let homeGoals = 0;
+        let awayGoals = 0;
+            if(match.Result != "TBD"){
+                const split = match.Result.split("-");
+                homeGoals = split[0];
+                awayGoals = split[1];
+            }
+            document.getElementById("home-goal-count").value = homeGoals ?? 0;
+            document.getElementById("opponent-goal-count").value = awayGoals ?? 0;
+        }
+    });
+
+    document.getElementById("mod-live-match-score").addEventListener("change", async () => {
+        const selectedValue = document.getElementById("mod-live-match-score").value;
+        const match = await getMatchByDate(selectedValue);
+        if (match) {
+        let homeGoals = 0;
+        let awayGoals = 0;
+            if(match.Result != "TBD"){
+                const split = match.Result.split("-");
+                homeGoals = split[0];
+                awayGoals = split[1];
+            }
+            document.getElementById("mod-home-goal-count").value = homeGoals ?? 0;
+            document.getElementById("mod-opponent-goal-count").value = awayGoals ?? 0;
+        }
+    });
+
+    document.getElementById("update-score-button").addEventListener("click", async () => {
+        const match = document.getElementById("live-match-score").value;
+        const homeGoals = document.getElementById("home-goal-count").value;
+        const awayGoals = document.getElementById("opponent-goal-count").value;
+        if (!match) {
+            alert("Please select a match to update the score.");
+            return;
+        }
+        if (homeGoals < 0 || awayGoals < 0) {
+            alert("Please enter a valid score.");
+            return;
+        }
+        if (confirm(`Are you sure you want to update the score for the match ${match}?`)) {
+            await updateScoreMatch(match, homeGoals, awayGoals);
+        }
+    });
+
+    document.getElementById("mod-update-score-button").addEventListener("click", async () => {
+        const match = document.getElementById("mod-live-match-score").value;
+        const homeGoals = document.getElementById("mod-home-goal-count").value;
+        const awayGoals = document.getElementById("mod-opponent-goal-count").value;
+        if (!match) {
+            alert("Please select a match to update the score.");
+            return;
+        }
+        if (homeGoals < 0 || awayGoals < 0) {
+            alert("Please enter a valid score.");
+            return;
+        }
+        if (confirm(`Are you sure you want to update the score for the match ${match}?`)) {
+            await updateScoreMatch(match, homeGoals, awayGoals);
+        }
+    });
+        
+</script>
+<script>
+    async function performLogout(){
+        CKEDITOR.instances['article-text'].setData('');
+        await logout();
+    }
+</script>
+<div class="loader-wrapper" id="loader">
+    <div class="loader"></div>
+</div>
+<div id="header" class="header">
+    <div class="logo-container">
+        <div class="logo">
+          <a href="/">
+            <img src="santahawks_fc.png" alt="Santa Hawks Logo">
+          </a>
+        </div>
+    </div>
+    <button onclick="location.reload()" id="logout-button">Logout</button>
+</div>
+<div class="container" id="admin-container">
+    <h1>Management</h1>
+    <div class="section">
+        <h2>Propathlima Group Link</h2>
+        <form id="propathlima-link-form">
+            <label for="link">Link:</label>
+            <input type="text" id="link" required>
+            <button type="button" id="link-button">Set Link</button>
+        </form>
+    </div>
+
+    <hr>
+    <!-- Create Player Section -->
+    <div class="section">
+        <h2>Create Player</h2>
+        <form id="create-player-form">
+            <label for="player-name">Player Name:</label>
+            <input type="text" id="player-name" required>
+
+            <label for="player-number">Number (1-99):</label>
+            <input type="number" id="player-number" min="1" max="99" required>
+
+            <label for="player-position">Position:</label>
+            <select id="player-position" required>
+                <option value="" disabled selected>Select Position</option>
+                <option value="Goalkeeper">Goalkeeper</option>
+                <option value="Defender">Defender</option>
+                <option value="Midfielder">Midfielder</option>
+                <option value="Attacker">Attacker</option>
+            </select>
+
+            <button type="button" id="create-player-button">Create Player</button>
+        </form>
+    </div>
+
+    <hr>
+
+    <!-- Update Player Stats Section -->
+    <div class="section">
+        <h2>Update Player Stats</h2>
+        <form id="update-stats-form">
+            <label for="player-update">Player Name:</label>
+            <select id="player-update">
+                <option value="" disabled selected>Select a player</option>
+            </select>
+            <label for="player-update-season">Season:</label>
+            <select id="player-update-season">
+                <option value="" disabled selected>Select a season</option>
+                <option value="new">➕ Add new season</option>
+            </select>
+            <label for="change-goals">Goals:</label>
+            <input type="number" min=0 id="change-goals" required>
+            <label for="change-assists">Assists:</label>
+            <input type="number" min=0 id="change-assists" required>
+
+            <label for="change-appearances">Appearances:</label>
+            <input type="number" min=0 id="change-appearances" required>
+
+            <button type="button" id="update-button">Update Stats</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Edit Season Name</h2>
+        <form id="update-season-form">
+            <label for="season-update">Season:</label>
+            <select id="season-update">
+                <option value="" disabled selected>Select a season</option>
+            </select>
+            <label for="change-season-name">Edit Season Name:</label>
+            <input type="text" id="change-season-name" required>
+            <button type="button" id="update-season">Edit Season</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Season</h2>
+        <form id="delete-season-form">
+            <label for="season-delete">Season:</label>
+            <select id="season-delete">
+                <option value="" disabled selected>Select a season</option>
+            </select>
+
+            <button type="button" id="delete-season">Delete Season</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Update Player Info</h2>
+        <form id="update-info-form">
+            <label for="player-name-update">Player Name:</label>
+            <select id="player-update-info">
+                <option value="" disabled selected>Select a player</option>
+            </select>
+            <label for="edit-player-number">Number (1-99):</label>
+            <input type="number" id="edit-player-number" min="1" max="99" required>
+
+            <label for="edit-player-position">Position:</label>
+            <select id="edit-player-position" required>
+                <option value="" disabled selected>Select Position</option>
+                <option value="Goalkeeper">Goalkeeper</option>
+                <option value="Defender">Defender</option>
+                <option value="Midfielder">Midfielder</option>
+                <option value="Attacker">Attacker</option>
+            </select>
+            <label for="isRoster-info">Is player part of the roster?:</label>
+            <label class="switch">
+                <input id="isRoster-info" type="checkbox">
+                <span class="slider"></span>
+            </label>
+            <div class="hidden" id="rosterData">
+            <label for="info-img">Player image:</label>
+            <div>
+                <input type="file" id="info-img" accept="image/*" required>
+                <button  class="small-button" id="delete-img" disabled>Delete image</button>
+            </div>
+
+            
+            <label for="card-img">Player Card image:</label>
+            <div>
+                <input type="file" id="card-img" accept="image/*" required>
+                <button  class="small-button" id="delete-card-img" disabled>Delete Card image</button>
+            </div>
+
+            <label for="birth-info">Birthday:</label>
+            <input type="date" id="birth-info" required>
+
+            <label for="insta-info">Instagram:</label>
+            <input type="text" id="insta-info" placeholder="Enter Instagram URL">
+
+            <label for="country-info">Ethnicity:</label>
+            <input type="text" id="country-info" placeholder="Enter Ethnicity (e.g. Ελληνική)">
+
+            <label for="desc-info">Description (2-3 lines):</label>
+            <textarea id="desc-info" class="big-text" placeholder="Type a description..."></textarea>
+            </div>
+
+            <button type="button" id="update-info-button">Update Info</button>
+        </form>
+    </div>
+    <hr>
+
+    <div class="section">
+        <h2>Delete Player</h2>
+        <form id="delete">
+            <label for="player-delete">Player Name:</label>
+            <select id="player-delete">
+                <option value="" disabled selected>Select a player</option>
+              </select>
+
+            <button type="button" id="delete-button">Delete Player</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Create Stadium</h2>
+        <form id="create-stadium-info-form">
+            <label for="create-stadium-greekname">Stadium:</label>
+            <input type="text" id="create-stadium-greekname" placeholder="Enter a name for the stadium">
+            <label for="create-stadium-link">Maps Link:</label>
+            <input type="text" id="create-stadium-link" placeholder="Enter a link" required>
+            <label for="create-isRegistered-info">Is stadium registered?:</label>
+            <label class="switch">
+                <input id="create-isRegistered-info" type="checkbox">
+                <span class="slider"></span>
+            </label>
+            <div class="hidden" id="createStadiumData">           
+
+            <label for="create-stadium-lat">Latitude:</label>
+            <input type="text" id="create-stadium-lat" placeholder="Enter Latitude">
+
+            <label for="create-stadium-lon">Longitude:</label>
+            <input type="text" id="create-stadium-lon" placeholder="Enter Longitude">
+            </div>
+
+            <button type="button" id="create-stadium-button">Create Stadium</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Update Stadium Info</h2>
+        <form id="update-stadium-info-form">
+            <label for="stadium-update">Stadium:</label>
+            <select id="stadium-update">
+                <option value="" disabled selected>Select a stadium</option>
+            </select>
+            <label for="stadium-link">Maps Link:</label>
+            <input type="text" id="stadium-link" placeholder="Enter a link" required>
+            <label for="isRegistered-info">Is stadium registered?:</label>
+            <label class="switch">
+                <input id="isRegistered-info" type="checkbox">
+                <span class="slider"></span>
+            </label>
+            <div class="hidden" id="stadiumData">           
+
+            <label for="stadium-lat">Latitude:</label>
+            <input type="text" id="stadium-lat" placeholder="Enter Latitude">
+
+            <label for="stadium-lon">Longitude:</label>
+            <input type="text" id="stadium-lon" placeholder="Enter Longitude">
+            </div>
+
+            <button type="button" id="update-stadium-button">Update Stadium</button>
+        </form>
+    </div>
+    <hr>
+
+    <div class="section">
+        <h2>Delete Stadium</h2>
+        <form id="delete-stadium">
+            <label for="stadium-delete">Stadium:</label>
+            <select id="stadium-delete">
+                <option value="" disabled selected>Select a stadium</option>
+              </select>
+
+            <button type="button" id="delete-stadium-button">Delete Stadium</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Add Match</h2>
+        <form id="add-match">
+            <label for="match-create">Match Date:</label>
+            <input type="date" id="match-create" required>
+            <label for="match-time">Time:</label>
+            <input type="time" id="match-time" placeholder="Enter time (24h based)" required>
+
+            <label for="match-matchday">Matchday:</label>
+            <input type="text" id="match-matchday" placeholder="Enter matchday (Number or 'Friendly')" required>
+
+            <label for="match-stadium">Stadium:</label>
+            <select id="match-stadium" required>
+                <option disabled selected value="">Select a Stadium</option>
+            </select>
+            
+            <label for="match-opponent">Opponent Team:</label>
+            <input type="text" id="match-opponent" placeholder="Enter opponent team name" required>
+            
+            <button type="button" id="add-match-button">Add Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Update Match Stats</h2>
+        <form id="update-matches-form">
+            <label for="match-update">Match Date:</label>
+            <select id="match-update">
+                <option value="" disabled selected>Select a match</option>
+            </select>
+            <label for="match-update-time">Time:</label>
+            <input type="time" id="match-update-time" placeholder="Enter time (24h based)" required>
+            <label for="update-match-matchday">Matchday:</label>
+            <input type="text" id="update-match-matchday" placeholder="Enter matchday (Number or 'Friendly')" required>
+            <label for="update-match-stadium">Stadium:</label>
+            <select id="update-match-stadium" required>
+                <option disabled selected value="">Select a Stadium</option>
+            </select>
+            
+            <label for="update-match-opponent">Opponent Team:</label>
+            <input type="text" id="update-match-opponent" placeholder="Enter opponent team name" required>
+            <label for="match-result">Final Result:</label>
+            <input type="text" id="match-result" placeholder="Enter result (Santa Hawks are hosts)" >
+
+            <label for="player-match-update">Player Name:</label>
+            <select id="player-match-update">
+                <option value="" disabled selected>Select a player</option>
+            </select>
+            
+            <label for="match-goal-minute">Goal(s) minute:</label>
+            <input type="text" id="match-goal-minute" placeholder="Enter minute of goal(s) (If multiple type them seprated by a space)" >
+            <label for="all-goals">All Goals:</label>
+            <textarea id="all-goals" class="big-text" placeholder="Match goals will appear here..." readonly></textarea>
+            <button type="button" id="update-match-button">Update Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Match</h2>
+        <form id="delete-matches-form">
+            <label for="delete-update">Match Date:</label>
+            <select id="match-delete">
+                <option value="" disabled selected>Select a match</option>
+            </select>
+
+            <button type="button" id="delete-match-button">Delete Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Live Match Update</h2>
+        <div id="live-match-status" class="live-status">
+        </div>
+        <form id="live-matches-form">
+            <select id="live-match-score">
+                <option value="" disabled selected>Select a match</option>
+            </select>
+            <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center;">
+                <input type="number" min="0" id="home-goal-count" value="0">
+                <input type="number" min="0" id="opponent-goal-count" value="0">
+            </div>
+            <button type="button" id="update-score-button">Update Score</button>
+            <br>
+            <br>
+            <label for="match-minute">Enter minute to start match or second half from (blank = 0)</label>
+            <input type="number" min="0" id="match-minute" placeholder="Enter minute(s)" >
+            <button style="margin-bottom: 1em;" type="button" id="start-match-button">Start Match</button>
+            <button style="margin-bottom: 1em;" type="button" id="end-half-match-button">End First Half</button>
+            <button style="margin-bottom: 1em;" type="button" id="start-half-match-button">Start Second Half</button>
+            <button style="margin-bottom: 1em;" type="button" id="end-match-button">End Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Upload Image or Video</h2>
+        <form id="upload-gallery">
+            <label for="new-gallery-folder">New folder to upload into:</label>
+            <input type="text" id="new-gallery-folder" placeholder="Enter folder name" required>
+
+            <label for="gallery-folder">Existing folder to upload into:</label>
+            <select id="gallery-folder">
+                <option value="" selected>Select a folder</option>
+            </select>
+            <hr>
+            <label for="gallery-img">Image to upload in gallery:</label>
+            <input type="file" id="gallery-img" accept="image/*" multiple required>
+            <hr>
+            <label for="gallery-video">Video to upload in gallery (youtube link):</label>
+            <input type="text" id="gallery-video" placeholder="Enter youtube link">
+            <label for="gallery-video-lbl">Caption for the video:</label>
+            <input type="text" id="gallery-video-lbl" placeholder="Enter a caption for the video">
+            
+            <button type="button" id="upload-gallery-button">Upload</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Edit Image or Video caption</h2>
+        <form id="edit-gallery">
+            <label for="edit-from-folder">Folder name:</label>
+            <select id="edit-from-folder">
+                <option value="" disabled selected>Select a folder</option>
+            </select>
+            <hr>
+            <label for="edit-image">Image:</label>
+            <select id="edit-image">
+                <option value="" selected>Select an image</option>
+            </select>
+
+
+            <img class="img-preview" src="" id="edit-image-preview">
+            <input type="text" class="img-preview-caption" id="edit-image-caption" placeholder="Enter a new caption for the image">
+            <hr>
+            <label for="edit-video">Video:</label>
+            <select id="edit-video">
+                <option value="" selected>Select a video</option>
+            </select>
+
+            <iframe class="vid-preview" width="560" height="315" id="edit-video-preview" 
+              src="" 
+              frameborder="0" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+              allowfullscreen>
+            </iframe>
+            <input type="text" class="vid-preview-caption" id="edit-video-caption" placeholder="Enter a new caption for the video">
+            <hr>
+
+            <button type="button" id="edit-gallery-button">Edit</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Image or Video</h2>
+        <form id="delete-gallery">
+            <label for="delete-from-folder">Folder name:</label>
+            <select id="delete-from-folder">
+                <option value="" disabled selected>Select a folder</option>
+            </select>
+
+            <label for="delete-image">Image:</label>
+            <select id="delete-image">
+                <option value="" selected>Select an image</option>
+            </select>
+
+
+            <img class="img-preview" src="" id="image-preview">
+
+            <label for="delete-video">Video:</label>
+            <select id="delete-video">
+                <option value="" selected>Select a video</option>
+            </select>
+
+            <iframe class="vid-preview" width="560" height="315" id="video-preview" 
+              src="" 
+              frameborder="0" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+              allowfullscreen>
+            </iframe>
+
+            <button type="button" id="delete-gallery-button">Delete</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Folder</h2>
+        <form id="delete-folder-section">
+            <label for="delete-folder">Folder name:</label>
+            <select id="delete-folder">
+                <option value="" disabled selected>Select a folder</option>
+            </select>
+            <button type="button" id="delete-folder-button">Delete folder</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Create Article</h2>
+        <form id="articleForm">
+
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required>
+
+            <label for="author">Author:</label>
+            <input type="text" id="author" name="author" required>
+
+            <label for="article-type">Type:</label>
+            <select id="article-type" name="article-type" required>
+                <option value="" disabled selected>Select a type</option>
+                <option value="news">News</option>
+                <option value="announcement">Announcement</option>
+            </select>            
+            <label for="content">Content:</label>
+            <textarea id="article-text" name="article-text" required></textarea>
+            <button type="button" id="article-submit">Post Article</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Article</h2>
+        <label for="article-delete">Select an article:</label>
+        <select id="article-delete" name="article-delete" required>
+            <option value="" disabled selected>Select an article</option>
+        </select>            
+
+        <button type="button" id="article-delete-button">Delete Article</button>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Create Staff</h2>
+        <form id="create-staff-form">
+            <label for="staff-name">Staff Name:</label>
+            <input type="text" id="staff-name" required>
+
+            <label for="staff-position">Position:</label>
+            <input type="text" id="staff-position" required>
+
+            <button type="button" id="create-staff-button">Create Staff</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Update Staff Info</h2>
+        <form id="update-staff-form">
+            <label for="staff-name-update">Staff Name:</label>
+            <select id="staff-update-info">
+                <option value="" disabled selected>Select a staff</option>
+            </select>
+            
+            <label for="staff-img">Staff image:</label>
+            <div>
+                <input type="file" id="staff-img" accept="image/*" required>
+                <button  class="small-button" id="delete-staff-img" disabled>Delete image</button>
+            </div>
+
+            
+            <label for="staff-card-img">Staff Card image:</label>
+            <div>
+                <input type="file" id="staff-card-img" accept="image/*" required>
+                <button  class="small-button" id="delete-staff-card-img" disabled>Delete Card image</button>
+            </div>
+
+            <label for="staff-birth-info">Birthday:</label>
+            <input type="date" id="staff-birth-info" required>
+            
+
+            <label for="staff-insta-info">Instagram:</label>
+            <input type="text" id="staff-insta-info" placeholder="Enter Instagram URL">
+
+            <label for="staff-country-info">Ethnicity:</label>
+            <input type="text" id="staff-country-info" placeholder="Enter Ethnicity (e.g. Ελληνική)">
+
+            <label for="staff-desc-info">Description (2-3 lines):</label>
+            <textarea id="staff-desc-info" class="big-text" placeholder="Type a description..."></textarea>
+            
+
+            <button type="button" id="update-staff-info-button">Update Info</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Staff</h2>
+        <form id="staff-delete-form">
+            <label for="staff-delete">Player Name:</label>
+            <select id="staff-delete">
+                <option value="" disabled selected>Select a staff</option>
+              </select>
+
+            <button type="button" id="delete-staff-button">Delete Staff</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Upload Starting XI</h2>
+        <form id="XI-upload-form">
+            <label for="xi-upload">Choose XI Image:</label>
+            
+            <div>
+                <input type="file" id="xi-upload" accept="image/*" required>
+                <button  class="small-button" id="delete-xi-img" disabled>Delete XI</button>
+            </div>
+
+            <button type="button" id="upload-xi-button">Upload XI</button>
+        </form>
+    </div>
+</div>
+<div class="container" id="mod-container">
+    <h1>Management</h1>
+    <div class="section">
+        <h2>Add Match</h2>
+        <form id="mod-add-match">
+            <label for="mod-match-create">Match Date:</label>
+            <input type="date" id="mod-match-create" required>
+            <label for="mod-match-time">Time:</label>
+            <input type="time" id="mod-match-time" placeholder="Enter time (24h based)" required>
+
+            <label for="mod-match-matchday">Matchday:</label>
+            <input type="text" id="mod-match-matchday" placeholder="Enter matchday (Number or 'Friendly')" required>
+            
+            <label for="mod-match-stadium">Stadium:</label>
+            <select id="mod-match-stadium" required>
+                <option disabled selected value="">Select a Stadium</option>
+            </select>
+            
+            <label for="mod-match-opponent">Opponent Team:</label>
+            <input type="text" id="mod-match-opponent" placeholder="Enter opponent team name" required>
+            
+            <button type="button" id="mod-add-match-button">Add Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Update Match Stats</h2>
+        <form id="mod-update-matches-form">
+            <label for="mod-match-update">Match Date:</label>
+            <select id="mod-match-update">
+                <option value="" disabled selected>Select a match</option>
+            </select>
+            <label for="mod-match-update-time">Time:</label>
+            <input type="time" id="mod-match-update-time" placeholder="Enter time (24h based)" required>
+            <label for="mod-update-match-matchday">Matchday:</label>
+            <input type="text" id="mod-update-match-matchday" placeholder="Enter matchday (Number or 'Friendly')" required>
+            <label for="mod-update-match-stadium">Stadium:</label>
+            <select id="mod-update-match-stadium" required>
+                <option disabled selected value="">Select a Stadium</option>
+            </select>
+            <label for="mod-update-match-opponent">Opponent Team:</label>
+            <input type="text" id="mod-update-match-opponent" placeholder="Enter opponent team name" required>
+            <label for="mod-match-result">Final Result:</label>
+            <input type="text" id="mod-match-result" placeholder="Enter result (Santa Hawks are hosts)" >
+
+            <label for="mod-player-match-update">Player Name:</label>
+            <select id="mod-player-match-update">
+                <option value="" disabled selected>Select a player</option>
+            </select>
+            
+            <label for="mod-match-goal-minute">Goal(s) minute:</label>
+            <input type="text" id="mod-match-goal-minute" placeholder="Enter minute of goal(s) (If multiple type them seprated by a space)" >
+            <label for="mod-all-goals">All Goals:</label>
+            <textarea id="mod-all-goals" class="big-text" placeholder="Match goals will appear here..." readonly></textarea>
+            <button type="button" id="mod-update-match-button">Update Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Delete Match</h2>
+        <form id="mod-delete-matches-form">
+            <label for="mod-delete-update">Match Date:</label>
+            <select id="mod-match-delete">
+                <option value="" disabled selected>Select a match</option>
+            </select>
+            
+            <button type="button" id="mod-delete-match-button">Delete Match</button>
+        </form>
+    </div>
+    <hr>
+    <div class="section">
+        <h2>Live Match Update</h2>
+        <div id="mod-live-match-status" class="live-status">
+        </div>
+        <form id="mod-live-matches-form">
+            <select id="mod-live-match-score">
+                <option value="" disabled selected>Select a match</option>
+            </select>
+            <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center;">
+                <input type="number" min="0" id="mod-home-goal-count" value="0">
+                <input type="number" min="0" id="mod-opponent-goal-count" value="0">
+            </div>
+            <button type="button" id="mod-update-score-button">Update Score</button>
+            <br>
+            <br>
+            <label for="mod-match-minute">Enter minute to start match or second half from (blank = 0)</label>
+            <input type="number" min="0" id="mod-match-minute" placeholder="Enter minute(s)" >
+            <button style="margin-bottom: 1em;" type="button" id="mod-start-match-button">Start Match</button>
+            <button style="margin-bottom: 1em;" type="button" id="mod-end-half-match-button">End First Half</button>
+            <button style="margin-bottom: 1em;" type="button" id="mod-start-half-match-button">Start Second Half</button>
+            <button style="margin-bottom: 1em;" type="button" id="mod-end-match-button">End Match</button>
+        </form>
+    </div>
+</div>
+    <div class="login-box" id="login-box">
+        <h2>Admin Login</h2>
+        <form>
+            <input type="text" placeholder="Username" required id="username">
+            <input type="password" placeholder="Password" required id="password">
+            <button type="button" id="login-button">Login</button>
+        </form>
+    </div>
+</body>
+</html>

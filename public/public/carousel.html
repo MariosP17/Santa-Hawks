@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: content-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .carousel {
+      position: relative;
+      width: fit-content;
+      /* min-width: 70vw; */
+      max-width: 100vw;
+      overflow: hidden;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      transition: width 0.5s ease, height 0.5s ease; /* Smooth transition for width and height */
+    }
+    .caption{
+      text-align: center;
+      /* max-width: 100%; */
+      height: fit-content;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+      padding: 0 20px 10px 20px;
+      font-weight: bold;
+      font-size: large;
+      color:rgb(91, 94, 97);
+    }
+    .carousel-track {
+      display: flex;
+      position: relative;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .carousel-item {
+      min-width: 100%;
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .carousel img {
+      max-width: 90vw;
+      height: auto;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+
+    .carousel iframe {
+      width: 100%;
+      height: 400px;
+      z-index: 1;
+    }
+
+    .carousel-button {
+      position: absolute;
+      top: var(--img-middle, 50%); /* Dynamically set to image height */
+      transform: translateY(-50%);
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      z-index: 20;
+      transition: top 0.5s ease-in-out; /* Smooth transition for top position */
+    }
+    .carousel-button-vid {
+      position: absolute;
+      top: var(--vid-middle, 50%); /* Dynamically set to image height */
+      transform: translateY(-50%);
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      z-index: 20;
+      transition: top 0.5s ease-in-out; /* Smooth transition for top position */
+    }
+
+    .carousel-button.left {
+      left: 10px;
+    }
+
+    .carousel-button.right {
+      right: 10px;
+    }
+    .carousel-button-vid.left {
+      left: 10px;
+    }
+
+    .carousel-button-vid.right {
+      right: 10px;
+    }
+
+    .carousel-button:disabled {
+      background-color: rgba(0, 0, 0, 0.2);
+      cursor: not-allowed;
+    }
+    .carousel-button-vid:disabled {
+      background-color: rgba(0, 0, 0, 0.2);
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="photo-h1">Φωτογραφίες</h1>
+  <div class="carousel" id="photoCarousel">
+    <button class="carousel-button left" id="photoPrev">&#9664;</button>
+    <div class="carousel-track" id="photoTrack">
+    </div>
+    <button class="carousel-button right" id="photoNext">&#9654;</button>
+  </div>
+
+  <h1 id="video-h1">Βίντεο</h1>
+  <div class="carousel" id="videoCarousel">
+    <button class="carousel-button-vid left" id="videoPrev">&#9664;</button>
+    <div class="carousel-track" id="videoTrack">
+    </div>
+    <button class="carousel-button-vid right" id="videoNext">&#9654;</button>
+  </div>
+
+  <script>
+
+    function getEmbedUrl(youtubeUrl) {
+        const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|v\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+        const match = youtubeUrl.match(regex);
+        return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    }
+
+    function createCarousel(trackId, prevId, nextId) {
+      const track = document.getElementById(trackId);
+      const prevButton = document.getElementById(prevId);
+      const nextButton = document.getElementById(nextId);
+      const items = track.children;
+      let currentIndex = 0;
+
+      function adjustCarouselSize() {
+          const currentItem = items[currentIndex];
+          if (currentItem) {
+              const mediaElement = currentItem.querySelector('img,iframe');
+              const captionElement = currentItem.querySelector('p');
+              let gheight = 0;
+              if (captionElement){
+                console.log("Caption found");
+                // captionElement.onload = () => {
+                    const rect = captionElement.getBoundingClientRect();
+                    console.log(rect);
+                    gheight = rect.height;
+              // };
+            }
+              if (mediaElement) {
+                mediaElement.onload = () => {
+                    const rect = mediaElement.getBoundingClientRect();
+                    const width = rect.width;
+                    const height = rect.height;
+                    if (mediaElement.tagName === 'IMG'){
+                      const imgMiddle = rect.height / 2; // Get middle of the image
+                      document.documentElement.style.setProperty('--img-middle', `${imgMiddle}px`);
+                    }
+                    else{
+                      const vidMiddle = rect.height / 2; // Get middle of the image
+                      document.documentElement.style.setProperty('--vid-middle', `${vidMiddle}px`);
+                    }
+                    if (captionElement){
+                      const rectp = captionElement.getBoundingClientRect();
+                      const heightp = rectp.height;
+                      track.parentElement.style.width = `${width}px`;
+                      track.parentElement.style.height = `${height+gheight}px`;
+                    }
+                    else{
+                      track.parentElement.style.width = `${width}px`;
+                      track.parentElement.style.height = `${height}px`;
+                    }
+
+                  };
+                
+                // Trigger load event for images
+                if ((mediaElement.tagName === 'IMG' || mediaElement.tagName === 'IFRAME' ) && !mediaElement.complete) {
+                    mediaElement.src = mediaElement.src;  // Forces reload 
+                } 
+                // else {
+                    // If it's already loaded, adjust immediately
+                    const rect = mediaElement.getBoundingClientRect();
+                    const width = rect.width;
+                    const height = rect.height;
+                    if (mediaElement.tagName === 'IMG'){
+                      const imgMiddle = rect.height / 2; // Get middle of the image
+                      document.documentElement.style.setProperty('--img-middle', `${imgMiddle}px`);
+                    }
+                    else{
+                      const vidMiddle = rect.height / 2; // Get middle of the image
+                      document.documentElement.style.setProperty('--vid-middle', `${vidMiddle}px`);
+                    }
+                    if (captionElement){
+                      const rectp = captionElement.getBoundingClientRect();
+                      const heightp = rectp.height;
+                      track.parentElement.style.width = `${width}px`;
+                      track.parentElement.style.height = `${height+heightp}px`;
+                    }
+                    else{
+                      track.parentElement.style.width = `${width}px`;
+                      track.parentElement.style.height = `${height}px`;
+                    }
+                  // }
+              }
+          }
+      }
+
+      function updateCarousel() {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === items.length - 1;
+        adjustCarouselSize();
+      }
+
+      updateCarousel();
+
+      prevButton.addEventListener('click', () => {
+        if (currentIndex > 0) currentIndex--;
+        updateCarousel();
+      });
+
+      nextButton.addEventListener('click', () => {
+        if (currentIndex < items.length - 1) currentIndex++;
+        updateCarousel();
+      });
+
+    }
+
+    // createCarousel('photoTrack', 'photoPrev', 'photoNext');
+    // createCarousel('videoTrack', 'videoPrev', 'videoNext');
+
+    window.addEventListener("message", (event) => {
+        const media = event.data.media;
+        if(!media) return;
+        const images = media[0];
+        const videos = media[1];
+        const videoCarousel = document.getElementById('videoCarousel');
+        const videoH1 = document.getElementById('video-h1');
+        const photoCarousel = document.getElementById('photoCarousel');
+        const photoH1 = document.getElementById('photo-h1');
+        const VideoCar = document.getElementById('videoTrack');
+        const PhotoCar = document.getElementById('photoTrack');
+        const videoCaption = document.getElementById('videoCaption');
+        const photoCaption = document.getElementById('photoCaption');
+        PhotoCar.innerHTML = '';
+        VideoCar.innerHTML = '';
+
+        if(images){
+          photoCarousel.style.display = 'block';
+          photoH1.innerHTML = 'Φωτογραφίες';
+          Object.entries(images).forEach(([key, value]) => {
+            const div = document.createElement('div');
+            div.className = 'carousel-item';
+            const img = document.createElement('img');
+            img.src = value.Link;
+            img.alt = "Photo"
+            div.appendChild(img);
+            if (value.Caption !== "") {
+              const capt = document.createElement('p');
+              capt.classList.add('caption');
+              capt.innerHTML = value.Caption;
+              div.appendChild(capt);
+            }
+            PhotoCar.appendChild(div);
+          });
+          createCarousel('photoTrack', 'photoPrev', 'photoNext');
+        }
+        else{
+          photoCarousel.style.display = 'none';
+          photoH1.innerHTML = '';
+        }
+        if(videos){
+          videoCarousel.style.display = 'block';
+          videoH1.innerHTML = 'Βίντεο';
+          for(let i = 0; i < videos.length; i++) {
+            const div = document.createElement('div');
+            div.className = 'carousel-item';
+            const video = document.createElement('iframe');
+            video.src = getEmbedUrl(videos[i].Link);
+            video.frameBorder = 0;
+            video.allowFullscreen = true;
+            div.appendChild(video);
+            if(videos[i].Caption !== ""){
+              const capt = document.createElement('p');
+              capt.classList.add('caption');
+              capt.innerHTML = videos[i].Caption;
+              div.appendChild(capt);
+          }
+            VideoCar.appendChild(div);
+          }
+          createCarousel('videoTrack', 'videoPrev', 'videoNext');
+        }
+        else{
+          videoCarousel.style.display = 'none';
+          videoH1.innerHTML = '';
+        }
+    });
+  </script>
+</body>
+</html>

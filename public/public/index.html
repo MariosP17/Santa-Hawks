@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <link rel="icon" type="image/png" href="santahawks_fc.png">     
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="leafletgestures/leaflet-gesture-handling.min.css" type="text/css">
+  <script src="leafletgestures/leaflet-gesture-handling.min.js"></script>
+  <script src="menu.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Αρχική - Santa Hawks</title>
+  <style>
+    #map {
+        width: 90vw;
+        height: 75vh;
+        border-radius: 20px;
+        margin-bottom: 5px;
+    }
+    .location-text {
+        cursor: pointer;
+        text-decoration: underline;
+        margin: 0 10px;
+    }
+    .location-text:hover {
+        color: #0056b3;
+    }
+    .directions-link {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        justify-content: center;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+    }
+    .header {
+      background-color: #3d0b0b;
+      color: rgb(26, 4, 4);
+      padding: 10px 0;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .header .logo-container {
+      display: flex;
+      align-items: center;
+    }
+    .header .logo{
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    header .youtube-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .propatlima_logo {
+      position: absolute;
+      right: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .header .instagram-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .logo:hover, .header .instagram-logo:hover, .header .propatlima_logo:hover, .header .youtube-logo:hover {
+      background: linear-gradient(to bottom, #3d0b0b, #801e1e);
+    }
+    .header .logo img, .header .instagram-logo img {
+      width: 50px;
+      height: auto;
+    }
+    .toolbar {
+      background-color: rgba(88, 26, 26, 0.9);
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 200px;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .toolbar.show {
+      transform: translateX(0);
+    }
+    .box{
+      padding: 20px;
+      width:fit-content;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      background-color: #fcf1f162;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .song-box{
+      background-image: url('cover.webp');
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* justify-self: center; */
+      padding: 20px;
+      width:max-content;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      background-color: #fcf1f162;
+    }
+    .song-box-cont{
+      display: flex;
+      justify-content: center;
+    }
+    .box-container{
+      gap:20px;
+    }
+    .box:hover {
+      background-color: #b64242;
+    }
+    .toolbar a {
+      display: block;
+      color: white;
+      text-align: center;
+      padding: 10px 12px;
+      text-decoration: none;
+      width: 100%;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .toolbar a:hover {
+      background-color: #801e1e;
+      font-weight: bold;
+      color: rgb(43, 10, 10);
+    }
+    .menu-icon {
+      display: block;
+      padding: 14px 16px;
+      cursor: pointer;
+      z-index: 1001;
+      transition: transform 0.3s ease;
+      position: absolute;
+      left: 20px;
+    }
+    .menu-icon.rotate {
+      transform: rotate(90deg);
+    }
+    .menu-icon div {
+      width: 25px;
+      height: 3px;
+      background-color: #6b1e1e;
+      margin: 5px 0;
+    }
+    .content {
+      margin-top: 60px; /* Adjust this value based on the height of your header */
+    }
+    .countdown {
+      height: 250px;
+      width: auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #801e1e;
+      margin-left: 20px;
+      margin-right: 20px;
+      margin-top: 10px;
+      border-radius: 20px;
+      padding-bottom: 10px;
+      transition: background-color 1s ease-in-out, width 1s ease-in-out, height 1s ease-in-out; /*Smooth transitions for background and size*/
+    }
+    .hidden {
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .fade-out {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .countdown-old-over {
+      height: 200px; /* New height for "Countdown Over" */
+      width: auto; /* New width for "Countdown Over" */
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #801e1e;
+      margin-left: 20px;
+      margin-right: 20px;
+      margin-top: 10px;
+      border-radius: 20px;
+      padding-bottom: 10px;
+      transition: background-color 1s ease-in-out, width 1s ease-in-out, height 1s ease-in-out; /*Smooth transitions for background and size*/
+    }
+    .countdown-old-over hr {
+    width: 100%;
+    height: 2px;
+    background-color: #200404;
+    border: none;
+  }
+    .countdown-over {
+      height: 270px; /* New height for "Countdown Over" */
+      width: auto; /* New width for "Countdown Over" */
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #801e1e;
+      margin-left: 20px;
+      margin-right: 20px;
+      margin-top: 10px;
+      border-radius: 20px;
+      padding-bottom: 10px;
+      transition: background-color 1s ease-in-out, width 1s ease-in-out, height 1s ease-in-out; /*Smooth transitions for background and size*/
+    }
+    #m-status{
+      font: 800 20px Arial;
+      -webkit-text-fill-color: #097212;
+    -webkit-text-stroke: 1px;
+    }
+    #m-status.flashing{
+    animation: flash 1s infinite alternate ease-in-out;
+    }
+    @keyframes flash {
+      0% { opacity: 1; }  /* Fully visible */
+      30% { opacity: 0.4; } /* Slightly faded */
+      50% { opacity: 0.2; } /* Slightly faded */
+      70% { opacity: 0.4; } /* Slightly faded */
+      100% { opacity: 1; } /* Back to visible */
+    }
+    .countdown hr {
+      width: 100%;
+      height: 2px;
+      background-color: #200404;
+      border: none;
+    }
+
+  .countdown-over hr {
+    width: 100%;
+    height: 2px;
+    background-color: #200404;
+    border: none;
+    margin-bottom: 0.25em;
+  }
+  .countdown h1 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+  .countdown .time {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .countdown .time div {
+    text-align: center;
+  }
+  .countdown .time span {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: bold;
+    transition: ease-in-out 0.3s;
+  }
+
+    .footer {
+      background-color: #5e5a5a;
+      color: rgb(192, 192, 192);
+      padding-left: 10px 0;
+      text-align: left;
+      bottom: 0;
+      width: 100%;
+      height: 50px;
+  }
+  .beak-text{
+    font-size: 90%;
+  }
+  .img-container{
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .hawk{
+    width: 200px;
+    height: auto;
+  }
+  .text-container{
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hawk-text{
+    text-align: left;
+    font-size: 20px;
+  }
+  .desc-text{
+    padding-left: 50px;
+    padding-right: 50px;
+    text-align: center;
+    font-size: 20px;
+    font-family: 'Roboto Condensed';
+  }
+  .audio-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  border-radius: 10px;
+}
+audio {
+      margin: 20px 0;
+    }
+    .lyrics {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      line-height: 1.8;
+      height: 9em; /* Adjusted for 5 lines */
+      overflow: hidden;
+      position: relative;
+    }
+    .line {
+      font-size: 18px;
+      color: white;
+      position: relative;
+      transition: transform 0.3s ease-in-out;
+    }
+    .highlight { 
+      color: #c06764;
+      font-weight: bold;
+    }
+  @media (max-height:900px) and (orientation: portrait){
+  .line {
+      font-size: 17px;
+      position: relative;
+      transition: transform 0.3s ease-in-out;
+    }
+}
+  @media (max-width:1000px) and (orientation: landscape){
+    .hawk-text{
+    text-align: left;
+    font-size: 17px;
+  }
+}
+  @media (max-width:1000px) and (orientation: portrait){
+  .box-text{
+    font-size: 15px;
+  }
+  .hawk{
+    margin-bottom: 20px;
+    width: 160px;
+    height: auto;
+
+  }
+  .box{
+    width: fit-content;
+    padding: 0 10px 0 10px;
+    margin: 0 10px 0 10px;
+  }
+  .box-container{
+    gap: 0;
+  }
+  .img-container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hawk-text{
+    margin: 0 20px 0 20px;
+    text-align: center;
+    font-size: 18px;
+  }
+  .beak-text{
+    text-align: center;
+  }
+  .desc-text{
+    padding-left: 20px;
+    padding-right: 20px;
+    text-align: center;
+  }
+  /* .song-box{
+      display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    width:80vw;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    background-color: #fcf1f162;
+  } */
+}
+@media (min-width: 1200px){
+  #map{
+    width: 80vw;
+  }
+}
+  </style>
+</head>
+<body>
+  <nav>
+
+    <div class="sidebar">
+        <i class="bx bx-x icon-x" onclick="toggleMenu()"></i>
+
+      <div class="sidebar-content">
+        <ul class="lists">
+          <li class="list">
+            <a href="/" class="nav-link">
+              <i class="bx bx-home-alt icon"></i>
+              <span class="link">Αρχική</span>
+            </a>
+          </li>
+          <li class="list">
+            <a id="show-link" href="https://propathlima.gr/" class="nav-link" target="_blank">
+              <i class='bx bxs-bar-chart-alt-2 icon'></i>
+              <span class="link">Βαθμολογία</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/fixtures" class="nav-link">
+              <i class='bx bxs-calendar-event icon'></i>
+              <span class="link">Αγώνες</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/gallery" class="nav-link">
+              <i class='bx bxs-camera icon'></i>
+              <span class="link">Φωτογραφίες και Βίντεο</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/statistics" class="nav-link">
+              <i class='bx bxs-pie-chart-alt-2 icon'></i>
+              <span class="link">Στατιστικά</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/roster" class="nav-link">
+              <i class='bx bxs-group icon'></i>
+              <span class="link">Ρόστερ</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/livematch" class="nav-link">
+              <i class='bx bx-rss icon'></i>
+              <span class="link">Ζωντανή Μετάδοση</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/articles" class="nav-link">
+              <i class='bx bxs-megaphone icon'></i>
+              <span class="link">Ανακοινώσεις και Νέα</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="header">
+    <div class="menu-icon" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="logo-container">
+      <div class="logo">
+        <a href="/">
+          <img src="santahawks_fc.png" alt="Santa Hawks Logo">
+        </a>
+      </div>
+      <div class="instagram-logo">
+        <a href="https://www.instagram.com/santahawks_fc/" target="_blank">
+          <img src="instagram.png" alt="Instagram Logo">
+        </a>
+      </div>
+      <div class="youtube-logo">
+        <a href="https://www.youtube.com/@santahawksfc" target="_blank">
+          <img src="youtube.png" width="50px" alt="YouTube Logo">
+        </a>
+      </div>
+    </div>
+    <div class="propatlima_logo">
+      <a href="https://propathlima.gr" target="_blank">
+        <img src="propathlima.png" width="50" height="50" alt="Propatlima Logo">
+      </a>
+    </div>
+  </div>
+  <div class="content" id="home">
+    <img src="podcast.png" width="100%">
+    <div id="countdown-animation" class="hidden">
+      <div id="countdown" style="display: none;">
+        <h1 id="fixture"></h1>
+      </div>
+    </div>
+    <h1 style="text-align: center;">
+      Santa Hawks Football Club
+    </h1>
+    <p class="desc-text" style="color: rgb(94, 99, 105);">
+      Μια παρέα φίλων, με τρέλα για το ποδόσφαιρο και όνειρα μεγαλύτερα κι από τα δοκάρια του γηπέδου, αποφάσισε να κάνει το μεγάλο βήμα. Ανάμεσα σε ατελείωτες συζητήσεις στα γήπεδα, burgers που κρύωσαν από τις ποδοσφαιροκουβέντες και φιλικά ματς που κατέληγαν σε... συζητήσεις περί διαιτησίας, γεννήθηκε η ιδέα: να φτιάξουν τη δική τους ομάδα.
+      <br>
+      <br>
+      Έτσι, το 2022 έκαναν το όνειρο αυτό πραγματικότητα, δημιουργώντας την Santa Hawks. Δεν ήταν απλώς μια ομάδα – ήταν μια παρέα που έγινε κάτι περισσότερο, μια αληθινή οικογένεια μέσα και έξω από το γήπεδο.. Εδώ, δεν μετράει μόνο το σκορ, αλλά και το γέλιο, οι αξέχαστες στιγμές, οι αμέτρητες αναμνήσεις και, φυσικά, η λαχτάρα για αθλητισμό (και καμιά φορά για τα σουβλάκια μετά τον αγώνα).
+    </p>
+    <br>
+    <br>
+    <br> 
+    <br>  
+    <div class="img-container" style="overflow: hidden;">
+      <img class="hawk" src="hawk.png" style="float: left; padding-left: 20px; padding-right: 20px;">
+      <div class="text-container">
+        <p class="hawk-text" style="margin-top: 0%; color: rgb(94, 99, 105);">Η επιλογή του ονόματος "Hawks" για την ομάδα μας δεν είναι τυχαία. Το γεράκι (hawk) είναι ένα πτηνό με εξαιρετική όραση, ταχύτητα και ακρίβεια, χαρακτηριστικά που συνδυάζονται άριστα με το ποδόσφαιρο. Το όνομα "Hawks" δεν είναι απλά ένα σύμβολο για την ομάδα, αλλά και μια υπενθύμιση για τη φιλοδοξία μας να κατακτήσουμε τους στόχους μας με το ίδιο πάθος και θάρρος που δείχνει το γεράκι στον ουρανό.</p>
+        <p class="beak-text" style=" color: rgb(163, 49, 49);"><b><em>&ldquo;The hawk's cry is as sharp as it's beak...&rdquo;</em></b></p>
+      </div>  
+    </div>
+    <br>
+    <br>
+    <br>
+    <div class="song-box-cont">
+      <div class="song-box hidden" style="border: 1px solid rgb(216, 84, 84); border-radius: 15px; ">
+        <h3 style="color: rgb(163, 49, 49);"> Our Anthem</h3>
+        <audio id="audio" controls>
+          <source src="Santa Hawks- Official Song.mp3" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+        <div class="lyrics" id="lyrics">
+          <div class="line" data-time="0">🎵🎵</div>
+          <div class="line" data-time="5.5">Σαντα χοκς δυνατοί</div>
+          <div class="line" data-time="7.5">Όταν μπαίνουν γήπεδο όλοι προσοχή</div>
+          <div class="line" data-time="10.4">Στο Προπάθλημα θα τους δεις</div>
+          <div class="line" data-time="12.5">Νίκες και ο πρόεδρος εχει χαρεί</div>
+          <div class="line" data-time="16.7">Ο κύκλος τους είναι στενος</div>
+          <div class="line" data-time="18.7">Το κλίμα ζεστό και οικογενειακό</div>
+          <div class="line" data-time="21">Τα γεράκια εντός και εκτός βάζουν γκολ</div>
+          <div class="line" data-time="23.7">Φέρνουνε το μέλλον στο ποδόσφαιρο</div>
+          <div class="line" data-time="27">Ο κύκλος τους είναι στενος</div>
+          <div class="line" data-time="29.7">Το κλίμα ζεστό και οικογενειακό</div>
+          <div class="line" data-time="32">Τα γεράκια εντός και εκτός βάζουν γκολ</div>
+          <div class="line" data-time="35">Φέρνουνε το μέλλον στο ποδόσφαιρο</div>
+          <div class="line" data-time="37.1">🎵🎵</div>
+          <div class="line" data-time="58">Σαντα χοκς κγω προχωρώ</div>
+          <div class="line" data-time="60">Μέσα στην καρδιά το λογότυπο</div>
+          <div class="line" data-time="63">Άλλη μια νίκη για να τρελαθώ</div>
+          <div class="line" data-time="65.6">Οταν πια θα παρουμε ευρωπαϊκό</div>
+          <div class="line" data-time="68.5">Σαντα χοκς κγω προχωρώ</div>
+          <div class="line" data-time="70.5">Μέσα στην καρδιά το λογότυπο</div>
+          <div class="line" data-time="73.6">Άλλη μια νίκη για να τρελαθώ</div>
+          <div class="line" data-time="76">Οταν πια θα παρουμε ευρωπαϊκό</div>
+          <div class="line" data-time="79.4">Σαντα χοκς δυνατοί</div>
+          <div class="line" data-time="81">Όταν μπαίνουν γήπεδο όλοι προσοχή</div>
+          <div class="line" data-time="83.8">Στο Προπάθλημα θα τους δεις</div>
+          <div class="line" data-time="86.7">Νίκες και ο πρόεδρος εχει χαρεί</div>
+          <div class="line" data-time="90.1">🎵🎵</div>
+          <div class="line" data-time="111.5">Ο κύκλος τους είναι στενος</div>
+          <div class="line" data-time="114.5">(Ο κύκλος τους είναι στενος)</div>
+          <div class="line" data-time="117">Το κλίμα ζεστό και οικογενειακό</div>
+          <div class="line" data-time="119.5">(Το κλίμα ζεστό και οικογενειακό)</div>
+          <div class="line" data-time="122">Τα γεράκια εντός και εκτός βάζουν γκολ</div>
+          <div class="line" data-time="125">Φέρνουνε το μέλλον στο ποδόσφαιρο</div>
+          <div class="line" data-time="127">🎵🎵</div>
+          <div class="line" data-time="138">Ο κύκλος τους είναι στενος</div>
+          <div class="line" data-time="141">Το κλίμα ζεστό και οικογενειακό</div>
+          <div class="line" data-time="143">Tα γεράκια εντός και εκτός βάζουν γκολ</div>
+          <div class="line" data-time="146">Φέρνουνε το μέλλον στο ποδόσφαιρο</div>
+          <div class="line" data-time="148">Σαντα χοκς κγω προχωρώ</div>
+          <div class="line" data-time="149.5">Μέσα στην καρδιά το λογότυπο</div>
+          <div class="line" data-time="152.4">Άλλη μια νίκη  για να τρελαθώ</div>
+          <div class="line" data-time="155">Οταν πια θα παρουμε ευρωπαϊκό</div>
+          <div class="line" data-time="158.5">Σαντα χοκς δυνατοί </div>
+          <div class="line" data-time="160.5">Όταν μπαίνουν γήπεδο όλοι προσοχή</div>
+          <div class="line" data-time="163.5">Στο Προπάθλημα θα τους δεις</div>
+          <div class="line" data-time="165.8">Νίκες και ο πρόεδρος εχει χαρεί</div>
+          <div class="line" data-time="169">🎵🎵</div>
+        </div>
+      </div>
+    </div>
+    <div class="box-container hidden" style="display: flex; justify-content: center; margin-top: 50px;">
+      <div class="box" style="border: 1px solid rgb(216, 84, 84); border-radius: 15px; text-align: left;">
+        <h3>Πότε και που μας βρίσκετε;</h3>
+        <p id="stadiums_text" class="box-text">Κάθε εβδομάδα (μπορεί και όχι) στα γήπεδα του<!--<span class="location-text" onclick="showLocation(38.014516821845376, 23.808918938512925)">AFC Χαλανδρίου</span>, <span class="location-text" onclick="showLocation(37.993662957463656, 23.691724785267628)">Thunders sports center Ελαιώνα</span>ή στο<span class="location-text" onclick="showLocation(37.99718804023298, 23.70584268883885)">Football Factory Σεπολίων</span>--></p>
+        <div id="map"></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <p style="padding-left: 10px; padding-top: 15px;">&copy; <em>Developed by <a href="https://github.com/OrestisPt" target="_blank">Orestis Peto</a> and <a href="https://github.com/MariosP17" target="_blank">Marios Peto</a></em></p>
+  </div> 
+  <script>
+    const audio = document.getElementById('audio');
+    const lyrics = document.getElementById('lyrics');
+    const lines = Array.from(document.querySelectorAll('.line'));
+
+    let currentIndex = 0; // Tracks the current line index
+
+    function updateLyrics() {
+      const currentTime = audio.currentTime;
+
+      lines.forEach((line, index) => {
+        const lineTime = parseFloat(line.getAttribute('data-time'));
+
+        if (currentTime >= lineTime && (!lines[index + 1] || currentTime < parseFloat(lines[index + 1].getAttribute('data-time')))) {
+          // Highlight the current line
+          line.classList.add('highlight');
+
+          // Remove highlight from the previous line
+          if (index !== currentIndex) {
+            lines[currentIndex]?.classList.remove('highlight');
+            currentIndex = index;
+
+            // Scroll to keep the current line centered
+            const offset = Math.max(0, index - 2); // Keep current line roughly in the middle of visible lines
+            lines.forEach((l, i) => {
+              l.style.transform = `translateY(-${offset * 1.8}em)`;
+            });
+          }
+        }
+      });
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    document.addEventListener("DOMContentLoaded", async function () {
+      }, { threshold: 0.5 });
+      document.querySelectorAll(".hidden").forEach(el => {
+        // if(el.id == "countdown-animation" && el.getBoundingClientRect().top < window.innerHeight) {
+        //   return; // Skip if the element is below the viewport
+        // }
+        observer.observe(el);
+      });
+        //   setTimeout(() => {
+        //     if (document.getElementById("countdown-animation").getBoundingClientRect().top < window.innerHeight) {
+        //     document.getElementById("countdown-animation").classList.add("visible");
+        //     observer.unobserve(document.getElementById("countdown-animation")); // Stop observing since it's already visible
+        // }
+        //   }, 1000); // Delay the animation to make sure the observer is set up
+      // setTimeout(() => {
+      //   if (!document.getElementById("countdown-animation").classList.contains("visible") && document.getElementById("countdown").innerHTML.trim() !== "") {
+      //   // document.getElementById("countdown-animation").classList.add("visible");
+      //   // observer.unobserve(document.getElementById("countdown-animation")); // Stop observing since it's already visible
+      //     observer.observe(document.getElementById("countdown-animation"));
+      //   }
+      // }, 1100); // Delay the animation to make sure the observer is set up
+  });
+    audio.addEventListener('timeupdate', updateLyrics);
+    audio.addEventListener('ended', () => {
+      lines[currentIndex]?.classList.remove('highlight');
+      currentIndex = 0;
+      lines.forEach((l, i) => {
+        l.style.transform = 'translateY(0)';
+      });
+    });
+  </script>
+  <script type="module">
+    import { getNextFutureMatch,getGreekOffset,getRegisteredStadiums,getInfo, getPropathlimaLink,getCenterMap } from './index.js';
+    window.getNextFutureMatch = getNextFutureMatch;
+    window.getCenterMap = getCenterMap;
+    const link = await getPropathlimaLink();
+      if (link) {
+        document.getElementById("show-link").href = link;
+      }
+    // Initialize the map
+    const centerCords = await getCenterMap();
+    var map = L.map('map',{
+      center: centerCords,
+      //zoom: 12.3,
+      gestureHandling: true}); //.setView([37.99718804023298, 23.70584268883885], 12.3);
+
+    // Set up the OpenStreetMap tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Define a custom icon
+    const customIcon = L.icon({
+        iconUrl: 'santahawks_fc.png', // Example icon URL
+        iconSize: [40, 40], // Size of the icon
+        iconAnchor: [20, 40], // Anchor point (center-bottom of the icon)
+        popupAnchor: [0, -40], // Where the popup opens relative to the icon
+    });
+    const stadiums = await getRegisteredStadiums();
+    let markers = {}; // Store markers with coords as keys
+    let i = 1;
+    stadiums.forEach(stadium => {
+    if (stadiums.length == 1) {
+      let paragraph = document.getElementById("stadiums_text");
+      // Create spans dynamically and insert them into the paragraph
+      paragraph.innerHTML += `Στο<span class="location-text" onclick="showLocation(${stadium.stadium.Latitude}, ${stadium.stadium.Longitude})">${stadium.name}</span>`
+      i++;
+    }
+    else{
+        if (i < stadiums.length-1) {
+          let paragraph = document.getElementById("stadiums_text");
+          // Create spans dynamically and insert them into the paragraph
+          paragraph.innerHTML += `<span class="location-text" onclick="showLocation(${stadium.stadium.Latitude}, ${stadium.stadium.Longitude})">${stadium.name}</span>,`
+          i++;
+        }
+        else if (i == stadiums.length-1) {
+          let paragraph = document.getElementById("stadiums_text");
+          // Create spans dynamically and insert them into the paragraph
+          paragraph.innerHTML += `<span class="location-text" onclick="showLocation(${stadium.stadium.Latitude}, ${stadium.stadium.Longitude})">${stadium.name}</span>`
+          i++;
+        }
+        else {
+          let paragraph = document.getElementById("stadiums_text");
+          // Create spans dynamically and insert them into the paragraph
+          paragraph.innerHTML += `ή στο<span class="location-text" onclick="showLocation(${stadium.stadium.Latitude}, ${stadium.stadium.Longitude})">${stadium.name}</span>`
+          i++;
+        }
+    }
+    var list = `<div style=text-align:center;>${stadium.name}</div>`
+    + `<div style=text-align:center;><a class="directions-link" href="${stadium.stadium.MapLink}" target="_blank">Οδηγίες <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0078A8"><path d="M320-360h80v-120h140v100l140-140-140-140v100H360q-17 0-28.5 11.5T320-520v160ZM480-80q-15 0-29.5-6T424-104L104-424q-12-12-18-26.5T80-480q0-15 6-29.5t18-26.5l320-320q12-12 26.5-18t29.5-6q15 0 29.5 6t26.5 18l320 320q12 12 18 26.5t6 29.5q0 15-6 29.5T856-424L536-104q-12 12-26.5 18T480-80Z"/></svg></a>`
+      const marker = L.marker([stadium.stadium.Latitude, stadium.stadium.Longitude], { icon: customIcon })
+        .addTo(map)
+        .bindPopup(list);
+      marker.on('popupopen', function () {
+        setTimeout(function () {
+          marker.getPopup().update();
+        }, 0);
+      });
+      let key = `${stadium.stadium.Latitude},${stadium.stadium.Longitude}`;
+      markers[key] = marker;
+    });
+    const coords = stadiums.map(stadium => [stadium.stadium.Latitude, stadium.stadium.Longitude]);
+    const bounds = L.latLngBounds(coords);
+    map.fitBounds(bounds);
+
+    // Add a marker with the custom icon
+    // const thundercords = [37.993662957463656, 23.691724785267628];
+    // var listthunder = "Thunders sports center"
+    // + "<br>"
+    // + '<div style=text-align:center;><a class="directions-link" href="https://maps.app.goo.gl/P7g9QuPukWHez8W36" target="_blank">Οδηγίες <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0078A8"><path d="M320-360h80v-120h140v100l140-140-140-140v100H360q-17 0-28.5 11.5T320-520v160ZM480-80q-15 0-29.5-6T424-104L104-424q-12-12-18-26.5T80-480q0-15 6-29.5t18-26.5l320-320q12-12 26.5-18t29.5-6q15 0 29.5 6t26.5 18l320 320q12 12 18 26.5t6 29.5q0 15-6 29.5T856-424L536-104q-12 12-26.5 18T480-80Z"/></svg></a>'
+    // const thunders = L.marker(thundercords, { icon: customIcon })
+    //     .addTo(map)
+    //     .bindPopup(listthunder)
+    
+    // const afccords = [38.014516821845376, 23.808918938512925];
+    // var listafc = "A.F.C. Soccer Academy"
+    // + "<br>"
+    // + '<div style=text-align:center;><a class="directions-link" href="https://maps.app.goo.gl/tCbU1QFUkmv3TAwc8" target="_blank">Οδηγίες <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0078A8"><path d="M320-360h80v-120h140v100l140-140-140-140v100H360q-17 0-28.5 11.5T320-520v160ZM480-80q-15 0-29.5-6T424-104L104-424q-12-12-18-26.5T80-480q0-15 6-29.5t18-26.5l320-320q12-12 26.5-18t29.5-6q15 0 29.5 6t26.5 18l320 320q12 12 18 26.5t6 29.5q0 15-6 29.5T856-424L536-104q-12 12-26.5 18T480-80Z"/></svg></a>'
+    // const afc = L.marker(afccords, { icon: customIcon })
+    //     .addTo(map)
+    //     .bindPopup(listafc)
+
+    // const footballfactorycords = [37.99718804023298, 23.70584268883885];
+    // var listfactory = "Football's Factory"
+    // + "<br>"
+    // + '<div style=text-align:center;><a class="directions-link" href="https://maps.app.goo.gl/P5rdx1rqA8as1mja7" target="_blank">Οδηγίες <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0078A8"><path d="M320-360h80v-120h140v100l140-140-140-140v100H360q-17 0-28.5 11.5T320-520v160ZM480-80q-15 0-29.5-6T424-104L104-424q-12-12-18-26.5T80-480q0-15 6-29.5t18-26.5l320-320q12-12 26.5-18t29.5-6q15 0 29.5 6t26.5 18l320 320q12 12 18 26.5t6 29.5q0 15-6 29.5T856-424L536-104q-12 12-26.5 18T480-80Z"/></svg></a>'
+    // const footballfactory = L.marker(footballfactorycords, { icon: customIcon })
+    //     .addTo(map)
+    //     .bindPopup(listfactory)
+
+    window.showLocation =  function (lat, lng) {
+    map.setView([lat, lng], 17);
+    let key = `${lat},${lng}`;
+    if (markers[key]) {
+        markers[key].openPopup(); // Opens the popup for the marker
+      }
+    }
+  // afc.on('popupopen', function () {
+  //   setTimeout(function () {
+  //     afc.getPopup().update();
+  //   }, 0);
+  // });
+  // thunders.on('popupopen', function () {
+  //   setTimeout(function () {
+  //     thunders.getPopup().update();
+  //   }, 0);
+  // });
+  // footballfactory.on('popupopen', function () {
+  //   setTimeout(function () {
+  //       footballfactory.getPopup().update();
+  //   }, 0);
+  // });
+    // async function updateCountdownMinute() {
+    //   const matchDetails = await getNextFutureMatch();
+    //   const info = await getInfo();
+    //   const date = matchDetails[0];
+    //   const time = matchDetails[1];
+    //   const rival = matchDetails[2];
+    //   const result = matchDetails[7];
+    //   const prevDate = matchDetails[4];
+    //   const prevTime = matchDetails[5];
+    //   const prevRival = matchDetails[6];
+      
+    //   const now = new Date();
+      
+    //   let difference = undefined;
+    //   let prevDifference = undefined;
+    //   let startedTimedifference = undefined;
+    //   if(date && time) {
+    //     let string = date + "T" + time;
+    //     let targetDate = new Date(string);
+    //     let timezoneOffset = targetDate.getTimezoneOffset();
+    //     let greekoffset = getGreekOffset();
+    //     let adjustedTime = new Date(targetDate.getTime() + (greekoffset - timezoneOffset) * 60 * 1000);
+    //     targetDate = adjustedTime;
+    //     difference = targetDate - now;
+    //   }
+    //   if(prevDate && prevTime) {
+    //     let prevString = prevDate + "T" + prevTime;
+    //     let prevTargetDate = new Date(prevString);
+    //     let timezoneOffset = prevTargetDate.getTimezoneOffset();
+    //     let greekoffset = getGreekOffset();
+    //     let adjustedTime = new Date(prevTargetDate.getTime() + (greekoffset - timezoneOffset) * 60 * 1000);
+    //     prevTargetDate = adjustedTime;
+    //     prevDifference = prevTargetDate - now;
+    //   }
+    //   if(info && info.startedTime) {
+    //     let prevString = info.startedTime;
+    //     let prevTargetDate = new Date(prevString);
+    //     let timezoneOffset = prevTargetDate.getTimezoneOffset();
+    //     let greekoffset = getGreekOffset();
+    //     let adjustedTime = new Date(prevTargetDate.getTime() + (greekoffset - timezoneOffset) * 60 * 1000);
+    //     prevTargetDate = adjustedTime;
+    //     startedTimedifference = prevTargetDate - now;
+    //   }
+      
+    //   if (prevDifference >= -90*60*1000) {
+    //     if(info.state == "started" && startedTimedifference < 0 && startedTimedifference >= -120*60*1000) {
+    //       const minutes = Math.floor(startedTimedifference/(-60000));
+    //       let santaScore = 0;
+    //       let rivalScore = 0;
+    //       if (result && result == "TBD"){
+    //         santaScore = "0";
+    //         rivalScore = "0";
+    //       }
+    //       else if (result && result.includes("-")){
+    //         santaScore = result.split("-")[0];
+    //         rivalScore = result.split("-")[1];
+    //       }
+    //       document.getElementById("countdown").style.removeProperty("display");
+    //       document.getElementById("countdown").style.dislay = "flex";
+    //       document.getElementById("countdown").classList.remove("countdown");
+    //       document.getElementById("countdown").classList.add("countdown-over");
+    //       document.getElementById("countdown").innerHTML = `<h1 style="margin-bottom:0;" id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}<hr></h1> <span id="m-status">${minutes}'</span><h1 style="margin:0;"> ${santaScore} - ${rivalScore}</h1>`; 
+    //     }
+    //     else
+    //     {
+    //       let santaScore = 0;
+    //       let rivalScore = 0;
+    //       if (result && result == "TBD"){
+    //         santaScore = "0";
+    //         rivalScore = "0";
+    //       }
+    //       else if (result && result.includes("-")){
+    //         santaScore = result.split("-")[0];
+    //         rivalScore = result.split("-")[1];
+    //       }
+    //       document.getElementById("countdown").style.removeProperty("display");
+    //       document.getElementById("countdown").style.dislay = "flex";
+    //       document.getElementById("countdown").classList.remove("countdown");
+    //       document.getElementById("countdown").classList.add("countdown-over");
+    //       document.getElementById("countdown").innerHTML = `<h1 id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival} <hr> ${santaScore} - ${rivalScore}</h1>`; 
+    //     }
+    //   }
+    //   else if (!difference || difference < 0) {
+    //     if (document.getElementById("countdown").style.display != "none"){
+    //       document.getElementById("countdown-animation").classList.add("fade-out");
+
+    //           setTimeout(() => {
+    //             document.getElementById("countdown").style.display = "none";
+    //             document.getElementById("countdown-animation").classList.remove("visible", "fade-out"); // Reset classes
+    //           }, 600); // Matches the CSS transition time (0.6s)
+    //       }
+    //   }
+    // }
+    async function updateCountdown() {
+      const matchDetails = await getNextFutureMatch();
+      const info = await getInfo();
+      const datetime = matchDetails[0];
+      const rival = matchDetails[1];
+      const result = matchDetails[5];
+      const prevDatetime = matchDetails[3];
+      const prevRival = matchDetails[4];
+      
+      const now = new Date();
+      
+      let difference = undefined;
+      let prevDifference = -Infinity;
+      let startedTimedifference = undefined;
+      let finishedTimedifference = undefined;
+      if(datetime) {
+        difference = datetime - now;
+      }
+      if(prevDatetime) {
+        prevDifference = prevDatetime - now;
+      }
+      if(info && info.finishedTime) {
+        let prevString = info.finishedTime;
+        let prevTargetDate = new Date(prevString);
+        let timezoneOffset = new Date().getTimezoneOffset();
+        let greekoffset = getGreekOffset();
+        let adjustedTime = new Date(prevTargetDate.getTime() + (greekoffset - timezoneOffset) * 60 * 1000);
+        prevTargetDate = adjustedTime;
+        finishedTimedifference = prevTargetDate - now;
+      }
+      if(info && info.startedTime) {
+        let prevString = info.startedTime;
+        let prevTargetDate = new Date(prevString);
+        let timezoneOffset = new Date().getTimezoneOffset();
+        let greekoffset = getGreekOffset();
+        let adjustedTime = new Date(prevTargetDate.getTime() + (greekoffset - timezoneOffset) * 60 * 1000);
+        prevTargetDate = adjustedTime;
+        startedTimedifference = prevTargetDate - now;
+      }
+      
+      if (difference && difference > 0 && prevDifference < -60*60*1000 && (finishedTimedifference < -10*60*1000 || finishedTimedifference > 0)) {
+        document.getElementById("countdown").style.removeProperty("display");
+        document.getElementById("countdown").style.display = "flex";
+        document.getElementById("countdown").className=""; // Reset classes
+        document.getElementById("countdown").classList.add("countdown");
+        document.getElementById("countdown").innerHTML = `
+        <h1 id="fixture"></h1>
+        <div class="time">
+          <div>
+            <span id="days">${Math.floor(difference / (1000 * 60 * 60 * 24))}</span> Days
+            </div>
+            <div>
+              <span id="hours">${Math.floor((difference / (1000 * 60 * 60)) % 24)}</span> Hours
+              </div>
+              <div>
+                <span id="minutes">${Math.floor((difference / (1000 * 60)) % 60)}</span> Minutes
+                </div>
+          <div>
+            <span id="seconds">${Math.floor((difference / 1000) % 60)}</span> Seconds
+          </div>
+        </div>`;
+        document.getElementById("fixture").innerHTML = `Santa Hawks <br> vs <br> ${rival} <hr>` ;
+        observer.observe(document.getElementById("countdown-animation"));
+        // const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        // const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+        // const minutes = Math.floor((difference / (1000 * 60)) % 60);
+        // const seconds = Math.floor((difference / 1000) % 60);
+
+        // document.getElementById("days").textContent = days;
+        // document.getElementById("hours").textContent = hours;
+        // document.getElementById("minutes").textContent = minutes;
+        // document.getElementById("seconds").textContent = seconds;
+
+      } 
+      //If it up to one hour past the match time, show "Hello"
+      else if (prevDifference >= -60*60*1000 || finishedTimedifference>= -10*60*1000) {
+        if(info.state == "started" && startedTimedifference < 0 && startedTimedifference>= -120*60*1000) {
+          const minutes = Math.floor(startedTimedifference/(-60000)) +1;
+          let textMinutes = minutes;
+          if(minutes > 25  && minutes <= 30){
+            textMinutes = `25 + ${minutes-25}`;
+          }
+          if(minutes > 30){
+            textMinutes = `${minutes-5}`;
+          }
+          if(minutes > 55){
+            textMinutes = `50 + ${minutes-55}`;
+          }
+
+          let santaScore = 0;
+          let rivalScore = 0;
+          if (result && result == "TBD"){
+            santaScore = "0";
+            rivalScore = "0";
+          }
+          else if (result && result.includes("-")){
+            santaScore = result.split("-")[0];
+            rivalScore = result.split("-")[1];
+          }
+          document.getElementById("countdown").style.removeProperty("display");
+          document.getElementById("countdown").style.dislay = "flex";
+          document.getElementById("countdown").classList.remove("countdown");
+          document.getElementById("countdown").classList.remove("countdown-old-over");
+          document.getElementById("countdown").classList.add("countdown-over");
+          document.getElementById("countdown").innerHTML = `<h1 style="margin-bottom:0;" id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}<hr></h1> <span id="m-status">${textMinutes}'</span><h1 style="margin:0;"> ${santaScore} - ${rivalScore}</h1>`; 
+          document.getElementById("m-status").classList.add("flashing");
+          observer.observe(document.getElementById("countdown-animation"));
+        }
+        else if(info.state == "finished" && finishedTimedifference < 0 && finishedTimedifference>= -10*60*1000) {
+          let santaScore = 0;
+          let rivalScore = 0;
+          if (result && result == "TBD"){
+            santaScore = "0";
+            rivalScore = "0";
+          }
+          else if (result && result.includes("-")){
+            santaScore = result.split("-")[0];
+            rivalScore = result.split("-")[1];
+          }
+          document.getElementById("countdown").style.removeProperty("display");
+          document.getElementById("countdown").style.dislay = "flex";
+          document.getElementById("countdown").classList.remove("countdown");
+          document.getElementById("countdown").classList.remove("countdown-old-over");
+          document.getElementById("countdown").classList.add("countdown-over");
+          document.getElementById("countdown").innerHTML = `<h1 style="margin-bottom:0;" id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}<hr></h1> <span id="m-status"> FT </span><h1 style="margin:0;"> ${santaScore} - ${rivalScore}</h1>`; 
+          document.getElementById("m-status").classList.remove("flashing");
+          observer.observe(document.getElementById("countdown-animation"));
+        }
+        else if(info.state == "halftime" && startedTimedifference < 0 && startedTimedifference>= -5*60*1000)
+        {
+          let santaScore = 0;
+          let rivalScore = 0;
+          if (result && result == "TBD"){
+            santaScore = "0";
+            rivalScore = "0";
+          }
+          else if (result && result.includes("-")){
+            santaScore = result.split("-")[0];
+            rivalScore = result.split("-")[1];
+          }
+          document.getElementById("countdown").style.removeProperty("display");
+          document.getElementById("countdown").style.dislay = "flex";
+          document.getElementById("countdown").classList.remove("countdown");
+          document.getElementById("countdown").classList.remove("countdown-old-over");
+          document.getElementById("countdown").classList.add("countdown-over");
+          document.getElementById("countdown").innerHTML = `<h1 style="margin-bottom:0;" id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}<hr></h1> <span id="m-status"> HT </span><h1 style="margin:0;"> ${santaScore} - ${rivalScore}</h1>`; 
+          document.getElementById("m-status").classList.remove("flashing");
+          observer.observe(document.getElementById("countdown-animation"));
+        }
+        else if(info.state == "halftime" && startedTimedifference < 0 && startedTimedifference<= -5*60*1000 && prevDifference >= -60*60*1000)
+        {
+          const minutes = Math.floor(startedTimedifference/(-60000)) +1 +20;
+          let textMinutes = minutes;
+          if(minutes > 50){
+            textMinutes = `50 + ${minutes-50}`;
+          }
+          let santaScore = 0;
+          let rivalScore = 0;
+          if (result && result == "TBD"){
+            santaScore = "0";
+            rivalScore = "0";
+          }
+          else if (result && result.includes("-")){
+            santaScore = result.split("-")[0];
+            rivalScore = result.split("-")[1];
+          }
+          document.getElementById("countdown").style.removeProperty("display");
+          document.getElementById("countdown").style.dislay = "flex";
+          document.getElementById("countdown").classList.remove("countdown");
+          document.getElementById("countdown").classList.remove("countdown-old-over");
+          document.getElementById("countdown").classList.add("countdown-over");
+          document.getElementById("countdown").innerHTML = `<h1 style="margin-bottom:0;" id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}<hr></h1> <span id="m-status">${textMinutes}'</span><h1 style="margin:0;"> ${santaScore} - ${rivalScore}</h1>`; 
+          document.getElementById("m-status").classList.add("flashing");
+          observer.observe(document.getElementById("countdown-animation"));
+        }
+        else if(info.state == "afterhalftime" && startedTimedifference < 0 && startedTimedifference>= -60*60*1000)
+        {
+          const minutes = Math.floor(startedTimedifference/(-60000)) +1 +25;
+          let textMinutes = minutes;
+          if(minutes > 50){
+            textMinutes = `50 + ${minutes-50}`;
+          }
+          let santaScore = 0;
+          let rivalScore = 0;
+          if (result && result == "TBD"){
+            santaScore = "0";
+            rivalScore = "0";
+          }
+          else if (result && result.includes("-")){
+            santaScore = result.split("-")[0];
+            rivalScore = result.split("-")[1];
+          }
+          document.getElementById("countdown").style.removeProperty("display");
+          document.getElementById("countdown").style.dislay = "flex";
+          document.getElementById("countdown").classList.remove("countdown");
+          document.getElementById("countdown").classList.remove("countdown-old-over");
+          document.getElementById("countdown").classList.add("countdown-over");
+          document.getElementById("countdown").innerHTML = `<h1 style="margin-bottom:0;" id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}<hr></h1> <span id="m-status">${textMinutes}'</span><h1 style="margin:0;"> ${santaScore} - ${rivalScore}</h1>`; 
+          document.getElementById("m-status").classList.add("flashing");
+          observer.observe(document.getElementById("countdown-animation"));
+        }
+        else
+        {
+          let santaScore = 0;
+          let rivalScore = 0;
+          if (result && result == "TBD"){
+            santaScore = "0";
+            rivalScore = "0";
+          }
+          else if (result && result.includes("-")){
+            santaScore = result.split("-")[0];
+            rivalScore = result.split("-")[1];
+          }
+          document.getElementById("countdown").style.removeProperty("display");
+          document.getElementById("countdown").style.dislay = "flex";
+          document.getElementById("countdown").classList.remove("countdown","countdown-over");
+          document.getElementById("countdown").classList.add("countdown-old-over");
+          document.getElementById("countdown").innerHTML = `<h1 id="fixture">Match Day: <hr> Santa Hawks <br> vs <br> ${prevRival}</h1>`; 
+          observer.observe(document.getElementById("countdown-animation"));
+        }
+      }
+      else {
+        if (document.getElementById("countdown").style.display != "none"){
+          document.getElementById("countdown-animation").classList.add("fade-out");
+
+              setTimeout(() => {
+                document.getElementById("countdown").style.display = "none";
+                document.getElementById("countdown-animation").classList.remove("visible", "fade-out"); // Reset classes
+              }, 600); // Matches the CSS transition time (0.6s)
+          }
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="santahawks_fc.png">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+  <script src="menu.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Στατιστικά - Santa Hawks</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    html {
+        height: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+        padding: 10px;
+        font-size: 14px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+    .header {
+      background-color: #3d0b0b;
+      color: rgb(26, 4, 4);
+      padding: 10px 0;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .header .logo-container {
+      display: flex;
+      align-items: center;
+    }
+    .header .logo{
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    header .youtube-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .propatlima_logo {
+      position: absolute;
+      right: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .header .instagram-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .logo:hover, .header .instagram-logo:hover, .header .propatlima_logo:hover, .header .youtube-logo:hover {
+      background: linear-gradient(to bottom, #3d0b0b, #801e1e);
+    }
+    .header .logo img, .header .instagram-logo img {
+      width: 50px;
+      height: auto;
+    }
+    .header .youtube-logo img {
+      width: 50px;
+      height: auto;
+    }
+    .toolbar {
+      background-color: rgba(88, 26, 26, 0.9);
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 200px;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .toolbar.show {
+      transform: translateX(0);
+    }
+    .toolbar a {
+      display: block;
+      color: white;
+      text-align: center;
+      padding: 10px 12px;
+      text-decoration: none;
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+    .toolbar a:hover {
+      background-color: #801e1e;
+      font-weight: bold;
+      color: rgb(43, 10, 10);
+    }
+    .menu-icon {
+      display: block;
+      padding: 14px 16px;
+      cursor: pointer;
+      z-index: 1001;
+      transition: transform 0.3s ease;
+      position: absolute;
+      left: 20px;
+    }
+    .menu-icon.rotate {
+      transform: rotate(90deg);
+    }
+    .menu-icon div {
+      width: 25px;
+      height: 3px;
+      background-color: #6b1e1e;
+      margin: 5px 0;
+    }
+    .content {
+      flex: 1;
+      margin-top: 60px; /* Adjust this value based on the height of your header */
+    }
+
+    .footer {    
+    padding-left: 10px; /* Correct padding syntax */
+    background-color: #5e5a5a;
+    color: rgb(192, 192, 192);
+    text-align: left;
+    bottom: 0;
+    height: 50px;
+}
+.hidden{
+  visibility: hidden;
+}
+.loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none; /* Hidden by default */
+        }
+
+    /* Spinning loader */
+    .loader {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #680a0a; /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    /* Ensure the table wrapper has scroll enabled for mobile */
+    #stats_wrapper {
+      overflow-x: auto; /* Allow horizontal scrolling for the wrapper */
+    }
+
+    table.dataTable {
+      width: 100% !important; /* Ensure the table fills the available space */
+      table-layout: auto; /* Adjust column widths automatically */
+    }
+
+    .dataTables_scrollBody {
+      overflow-x: auto !important; /* Ensure the table body scrolls horizontally */
+    }
+
+    /* Ensure header remains fixed */
+    .dataTables_wrapper .dataTables_scrollHead {
+      position: fixed;
+      top: 0;
+      z-index: 2;
+      background: #fff; /* Ensure header background is white */
+    }
+
+  </style>
+  <script type="module">
+    import { fetchPlayers,fetchSeasons,getPropathlimaLink } from './index.js';
+    window.fetchPlayers =  fetchPlayers;
+    window.fetchSeasons = fetchSeasons;
+    window.getPropathlimaLink = getPropathlimaLink;
+  </script>
+  <script>
+    let dataTableInstance;
+
+    async function displayPlayers(season) {
+      const players = await fetchPlayers(); // Fetch the players data
+      const playersTableBody = document.getElementById("players-table-body");
+
+      // Clear existing rows in the table body
+      playersTableBody.innerHTML = "";
+
+      if (players) {
+        const playerData = []; // Collect data for DataTables API
+
+        Object.entries(players).forEach(([PlayerName, Data]) => {
+          const positionMap = {
+            Goalkeeper: "Τερματοφύλακας",
+            Defender: "Αμυντικός",
+            Midfielder: "Μέσος",
+            Attacker: "Επιθετικός",
+          };
+          
+            if (Data.stats[season] && ["Appearances", "Goals", "Assists"].some(key => (Data.stats[season][key] || 0) > 0)) {
+            playerData.push([
+              PlayerName, // Name
+              positionMap[Data.info.Position] || "N/A", // Translated Position
+              Data.info.Number || "0", // Number
+              Data.stats[season].Goals || "0", // Goals
+              Data.stats[season].Assists || "0", // Assists
+              Data.stats[season].Appearances || "0", // Appearances
+            ]);
+            }
+        });
+
+        // Initialize DataTable with scrolling enabled
+        if (!dataTableInstance) {
+          dataTableInstance = $('#stats').DataTable({
+            data: playerData, // Add the collected data
+            columns: [
+              { title: "Ονοματεπώνυμο" },
+              { title: "Θέση" },
+              { title: "Αριθμός Φανέλας" },
+              { title: "Γκολ" },
+              { title: "Ασσίστ" },
+              { title: "Συμμετοχές" },
+            ],
+            destroy: true, // Allow reinitialization
+            scrollY: "60vh", // Set the height for scrolling
+            scrollCollapse: true, // Collapse the table if fewer rows exist
+            scrollX: true, // Enable horizontal scrolling
+            paging: false, // Disable pagination
+            searching: false, // Disable search
+            autoWidth: false, // Disable auto width calculation
+            fixedHeader: true, // Enable fixed header
+            info: false
+          });
+        } else {
+          // Clear and update DataTable with new data
+          dataTableInstance.clear();
+          dataTableInstance.rows.add(playerData).draw();
+        }
+      }
+    }
+
+    // Run the displayPlayers function on window load
+    window.onload = async function() {
+      const loader = document.getElementById("loader");
+      loader.style.display = "flex";
+      const link = await getPropathlimaLink();
+      if (link) {
+        document.getElementById("show-link").href = link;
+      }
+      
+      await fetchSeasons("season-select").then( async () => {
+        document.getElementById("season-select").value = document.getElementById("season-select").options[1].value;
+        await displayPlayers(document.getElementById("season-select").value);
+      });
+      document.getElementById("h1-stats").classList.remove("hidden");
+      document.getElementById("season-select").classList.remove("hidden");
+      document.getElementById("div-stats").classList.remove("hidden");
+      loader.style.display = "none";
+      document.getElementById("season-select").addEventListener("change", async function() {
+        loader.style.display = "flex";
+        const selectedSeason = this.value;
+        await fetchPlayers(selectedSeason).then(displayPlayers(selectedSeason));
+        loader.style.display = "none";
+      });
+    };
+    </script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/fixedheader/3.2.0/js/dataTables.fixedHeader.min.js"></script>
+  
+    <script>
+      $(document).ready(function () {
+        // Initialize the DataTable with FixedHeader enabled
+        $('#stats').DataTable();
+      });
+    </script>
+</head>
+<body>
+  <div class="loader-wrapper" id="loader">
+    <div class="loader"></div>
+  </div>
+  <nav>
+
+    <div class="sidebar">
+        <i class="bx bx-x icon-x" onclick="toggleMenu()"></i>
+
+      <div class="sidebar-content">
+        <ul class="lists">
+          <li class="list">
+            <a href="/" class="nav-link">
+              <i class="bx bx-home-alt icon"></i>
+              <span class="link">Αρχική</span>
+            </a>
+          </li>
+          <li class="list">
+            <a id="show-link" href="https://propathlima.gr/" class="nav-link" target="_blank">
+              <i class='bx bxs-bar-chart-alt-2 icon'></i>
+              <span class="link">Βαθμολογία</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/fixtures" class="nav-link">
+              <i class='bx bxs-calendar-event icon'></i>
+              <span class="link">Αγώνες</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/gallery" class="nav-link">
+              <i class='bx bxs-camera icon'></i>
+              <span class="link">Φωτογραφίες και Βίντεο</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/statistics" class="nav-link">
+              <i class='bx bxs-pie-chart-alt-2 icon'></i>
+              <span class="link">Στατιστικά</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/roster" class="nav-link">
+              <i class='bx bxs-group icon'></i>
+              <span class="link">Ρόστερ</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/livematch" class="nav-link">
+              <i class='bx bx-rss icon'></i>
+              <span class="link">Ζωντανή Μετάδοση</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/articles" class="nav-link">
+              <i class='bx bxs-megaphone icon'></i>
+              <span class="link">Ανακοινώσεις και Νέα</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="header">
+    <div class="menu-icon" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="logo-container">
+      <div class="logo">
+        <a href="/">
+          <img src="santahawks_fc.png" alt="Santa Hawks Logo">
+        </a>
+      </div>
+      <div class="instagram-logo">
+        <a href="https://www.instagram.com/santahawks_fc/" target="_blank">
+          <img src="instagram.png" alt="Instagram Logo">
+        </a>
+      </div>
+      <div class="youtube-logo">
+        <a href="https://www.youtube.com/@santahawksfc" target="_blank">
+          <img src="youtube.png" width="50px" alt="YouTube Logo">
+        </a>
+      </div>
+    </div>
+    <div class="propatlima_logo">
+      <a href="https://propathlima.gr" target="_blank">
+        <img src="propathlima.png" width="50" height="50" alt="Propatlima Logo">
+      </a>
+    </div>
+  </div>
+  <div class="content" id="home">
+    <br>
+    <br>
+    <h1 id="h1-stats" class="hidden" style="text-align: center;">Στατιστικά Παικτών</h1>
+    <br>
+    <div style="text-align: center; margin-bottom: 20px;">
+    <select id="season-select" class="hidden">
+      <option value="" disabled selected>Επιλέξτε σεζόν</option>
+      <!-- Seasons will be dynamically added here -->
+    </select>
+    </div> 
+    <div id="div-stats" class="hidden" style="overflow-x:auto;">
+      <table id="stats" class="display">
+        <thead>
+          <tr>
+            <th>Ονοματεπώνυμο</th>
+            <th>Θέση</th>
+            <th>Αριθμός Φανέλας</th>
+            <th>Γκολ</th>
+            <th>Ασσίστ</th>
+            <th>Συμμετοχές</th>
+          </tr>
+        </thead>
+        <tbody id="players-table-body">
+          <!-- Players data will be dynamically added here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer class="footer">
+    <div style="padding-left: 10px; padding-top: 15px;">&copy; <em>Developed by <a href="https://github.com/OrestisPt" target="_blank">Orestis Peto</a> and <a href="https://github.com/MariosP17" target="_blank">Marios Peto</a></em></div>
+  </footer>
+</body>
+</html>

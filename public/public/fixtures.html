@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="santahawks_fc.png">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+  <script src="menu.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aγώνες - Santa Hawks</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      height: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    html, body {
+        height: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .header {
+      background-color: #3d0b0b;
+      color: rgb(26, 4, 4);
+      padding: 10px 0;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .header .logo-container {
+      display: flex;
+      align-items: center;
+    }
+    .header .logo{
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    header .youtube-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .propatlima_logo {
+      position: absolute;
+      right: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .header .instagram-logo {
+      padding: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .header .logo:hover, .header .instagram-logo:hover, .header .propatlima_logo:hover, .header .youtube-logo:hover {
+      background: linear-gradient(to bottom, #3d0b0b, #801e1e);
+    }
+    .header .logo img, .header .instagram-logo img {
+      width: 50px;
+      height: auto;
+    }
+    .toolbar {
+      background-color: rgba(88, 26, 26, 0.9);
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 200px;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .toolbar.show {
+      transform: translateX(0);
+    }
+    .box{
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .box:hover {
+      background-color: #b64242;
+    }
+    .toolbar a {
+      display: block;
+      color: white;
+      text-align: center;
+      padding: 10px 12px;
+      text-decoration: none;
+      width: 100%;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .toolbar a:hover {
+      background-color: #801e1e;
+      font-weight: bold;
+      color: rgb(43, 10, 10);
+    }
+    .menu-icon {
+      display: block;
+      padding: 14px 16px;
+      cursor: pointer;
+      z-index: 1001;
+      transition: transform 0.3s ease;
+      position: absolute;
+      left: 20px;
+    }
+    .menu-icon.rotate {
+      transform: rotate(90deg);
+    }
+    .menu-icon div {
+      width: 25px;
+      height: 3px;
+      background-color: #6b1e1e;
+      margin: 5px 0;
+    }
+    .content {
+      margin-top: 60px; /* Adjust this value based on the height of your header */
+      flex: 1; 
+    }
+
+    .footer {    
+    padding-left: 10px; /* Correct padding syntax */
+    background-color: #5e5a5a;
+    color: rgb(192, 192, 192);
+    text-align: left;
+    bottom: 0;
+    height: 50px;
+}
+.hidden {
+  visibility: hidden;
+}
+    /* Loader styles */
+.loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            display: none; /* Hidden by default */
+        }
+
+    /* Spinning loader */
+    .loader {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #680a0a; /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    .stadium-link{
+      color: #680a0a;
+      font-weight: bold;
+    }
+  </style>
+<script type="module">
+  import { fetchMatches, getGreekOffset, getPropathlimaLink,getStadiumByName,getStadiums} from './index.js';
+  window.fetchMatches =  fetchMatches;
+  window.getGreekOffset = getGreekOffset;
+  window.getStadiumByName = getStadiumByName;
+  window.getStadiums = getStadiums;
+  const link = await getPropathlimaLink();
+      if (link) {
+        document.getElementById("show-link").href = link;
+      }
+</script>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.2.0/js/dataTables.fixedHeader.min.js"></script>
+<script>
+async function displayMatches() {
+const matches = await fetchMatches();
+const matchesTableBody = document.getElementById("matches-table-body");
+
+// Clear existing rows in the table body
+matchesTableBody.innerHTML = "";
+
+// Prepare data for DataTable
+const matchData = [];
+const Stadiums = await getStadiums();
+// Iterate over each match day and its respective stats
+Object.entries(matches).sort((a, b) => new Date(b[0]+ "T" + b[1].Time + ":00") - new Date(a[0]+ "T" + a[1].Time + ":00")).forEach(([date, matchStats]) => {
+  const Goals = matchStats.Goals;
+  const Rival = matchStats.Rival;
+  const Time = matchStats.Time;
+  const Stadium = Stadiums[matchStats.stadium] || { isRegistered: false };
+  let matchdaynumber = matchStats.Matchday;
+  const Result = matchStats.Result;
+  const datestr = date+"T"+Time+":00";
+  let timezoneOffset = new Date().getTimezoneOffset();
+  let greekoffset = getGreekOffset();
+  let adjustedTime = new Date(new Date(datestr).getTime() + (greekoffset - timezoneOffset) * 60 * 1000);
+  const DateLoc = adjustedTime.toLocaleString('sv-SE', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+}).replace(' ', 'T');
+const splitteddate = DateLoc.split("T")[0].split("-");
+const day = splitteddate[2];
+const month = splitteddate[1];
+const year = splitteddate[0];
+const TimeLoc = DateLoc.split("T")[1].substring(0,5);
+
+yearhashtable ={
+  '01': "Ιανουαρίου",
+  '02': "Φεβρουαρίου",
+  '03': "Μαρτίου",
+  '04': "Απριλίου",
+  '05': "Μαΐου",
+  '06': "Ιουνίου",
+  '07': "Ιουλίου",
+  '08': "Αυγούστου",
+  '09': "Σεπτεμβρίου",
+  '10': "Οκτωβρίου",
+  '11': "Νοεμβρίου",
+  '12': "Δεκεμβρίου"
+}
+const stringdate = day + " " + yearhashtable[month] + ", " + year;
+if(!isNaN(matchdaynumber)){
+  matchdaynumber += "η";
+}
+// Prepare row data
+const fixture = "Santa Hawks vs " + Rival;
+if (Stadium.isRegistered)
+{
+  matchData.push([
+    stringdate,        // Match Date
+    fixture,    // Match
+    matchdaynumber, // Matchday number
+    Result,      // Match result
+    TimeLoc,        // Match time
+    `<a href='${Stadium.MapLink}' class="stadium-link" target="_blank">${matchStats.stadium}</a>`      // Stadium
+  ]);
+}
+else{
+  if (Stadium.MapLink){
+    matchData.push([
+      stringdate,        // Match Date
+      fixture,    // Match
+      matchdaynumber, // Matchday number
+      Result,      // Match result
+      TimeLoc,        // Match time
+      `<a href='${Stadium.MapLink}' class="stadium-link" target="_blank">${matchStats.stadium}</a>`      // Stadium
+    ]);
+  }
+  else{
+    matchData.push([
+      stringdate,        // Match Date
+      fixture,    // Match
+      matchdaynumber, // Matchday number
+      Result,      // Match result
+      TimeLoc,        // Match time
+      matchStats.stadium      // Stadium
+    ]);
+  }
+}
+
+// Iterate over goals and minutes for each player
+// Object.entries(Goals).forEach(([player, Stats]) => {
+//   const minutes = Stats.Minutes;
+//   Object.entries(minutes).forEach(([id, minute]) => {
+//     console.log(player, minute); // This part could be used if you need to display player details
+//   });
+// });
+});
+
+// Initialize or refresh the DataTable with the match data
+if ($.fn.dataTable.isDataTable('#matches')) {
+  // If DataTable is already initialized, just clear and update it
+  $('#matches').DataTable().clear();
+  $('#matches').DataTable().rows.add(matchData).draw();
+} else {
+  // Initialize the DataTable for the first time
+  $('#matches').DataTable({
+    data: matchData,
+    columns: [
+      { title: "Ημερομηνία" },
+      { title: "Αγώνας" },
+      { title: "Αγωνιστική" },
+      { title: "Αποτέλεσμα" },
+      { title: "Ώρα" },
+      { title: "Γήπεδο" }
+    ],
+    ordering: false,  // Disable sorting
+    scrollY:"80vh",// You can adjust this as per your needs
+    paging: false,  // Enable pagination  // Enable search functionality
+    autoWidth: false,  // Disable auto width calculation
+    searching: false,
+    lengthChange: false,
+    scrollCollapse: true, // Collapse the table if fewer rows exist
+    scrollX: true, // Enable horizontal scrolling
+    fixedHeader: true, // Enable fixed header
+    info: false
+  });
+}
+}
+
+// Run the displayMatches function on window load
+window.onload = async function() {
+  const loader = document.getElementById("loader");
+  loader.style.display = "flex";
+  await displayMatches();
+  document.getElementById("div-matches").classList.remove("hidden");
+  document.getElementById("h1-match").classList.remove("hidden");
+  loader.style.display = "none";
+};
+</script>
+</head>
+<body>
+  <nav>
+
+    <div class="sidebar">
+        <i class="bx bx-x icon-x" onclick="toggleMenu()"></i>
+
+      <div class="sidebar-content">
+        <ul class="lists">
+          <li class="list">
+            <a href="/" class="nav-link">
+              <i class="bx bx-home-alt icon"></i>
+              <span class="link">Αρχική</span>
+            </a>
+          </li>
+          <li class="list">
+            <a id="show-link" href="https://propathlima.gr/" class="nav-link" target="_blank">
+              <i class='bx bxs-bar-chart-alt-2 icon'></i>
+              <span class="link">Βαθμολογία</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/fixtures" class="nav-link">
+              <i class='bx bxs-calendar-event icon'></i>
+              <span class="link">Αγώνες</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/gallery" class="nav-link">
+              <i class='bx bxs-camera icon'></i>
+              <span class="link">Φωτογραφίες και Βίντεο</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/statistics" class="nav-link">
+              <i class='bx bxs-pie-chart-alt-2 icon'></i>
+              <span class="link">Στατιστικά</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/roster" class="nav-link">
+              <i class='bx bxs-group icon'></i>
+              <span class="link">Ρόστερ</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/livematch" class="nav-link">
+              <i class='bx bx-rss icon'></i>
+              <span class="link">Ζωντανή Μετάδοση</span>
+            </a>
+          </li>
+          <li class="list">
+            <a href="/articles" class="nav-link">
+              <i class='bx bxs-megaphone icon'></i>
+              <span class="link">Ανακοινώσεις και Νέα</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="header">
+    <div class="menu-icon" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="logo-container">
+      <div class="logo">
+        <a href="/">
+          <img src="santahawks_fc.png" alt="Santa Hawks Logo">
+        </a>
+      </div>
+      <div class="instagram-logo">
+        <a href="https://www.instagram.com/santahawks_fc/" target="_blank">
+          <img src="instagram.png" alt="Instagram Logo">
+        </a>
+      </div>
+      <div class="youtube-logo">
+        <a href="https://www.youtube.com/@santahawksfc" target="_blank">
+          <img src="youtube.png" width="50px" alt="YouTube Logo">
+        </a>
+      </div>
+    </div>
+    <div class="propatlima_logo">
+      <a href="https://propathlima.gr" target="_blank">
+        <img src="propathlima.png" width="50" height="50" alt="Propatlima Logo">
+      </a>
+    </div>
+  </div>
+  <div class="content" id="home">
+    <div class="loader-wrapper" id="loader">
+      <div class="loader"></div>
+    </div>
+    <br>
+    <h1 id="h1-match" class="hidden" style="text-align: center;">Πληροφορίες Αγωνιστικών</h1>
+    <div id="div-matches" style="overflow-x:auto;" class="hidden">
+      <table id="matches" class="display">
+        <thead>
+          <tr>
+            <th>Ημερομηνία</th>
+            <th>Αγώνας</th>
+            <th>Αγωνιστική</th>
+            <th>Aποτέλεσμα</th>
+            <th>Ώρα</th>
+            <th>Γήπεδο</th>
+          </tr>
+        </thead>
+        <tbody id="matches-table-body">
+          <!-- Matches data will be dynamically added here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer class="footer">
+    <div style="padding-left: 10px; padding-top: 15px;">&copy; <em>Developed by <a href="https://github.com/OrestisPt" target="_blank">Orestis Peto</a> and <a href="https://github.com/MariosP17" target="_blank">Marios Peto</a></em></div>
+  </footer> 
+</body>
+</html>
