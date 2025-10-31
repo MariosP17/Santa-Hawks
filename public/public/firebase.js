@@ -8,7 +8,7 @@ import { getAuth, signInWithPopup, GoogleAuthProvider, signOut,onAuthStateChange
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBZaHHrXojig-VY4ovcl4g_kjtLjji41lM",
+  apiKey: "--",
   authDomain: "santa-hawks.firebaseapp.com",
   databaseURL: "https://santa-hawks-default-rtdb.firebaseio.com",
   projectId: "santa-hawks",
